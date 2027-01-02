@@ -73,6 +73,10 @@ const (
 	LightNone      = "none" // There are no cameras.
 )
 
+// cutOffDo goes with cutOff.
+const cutOffDo = "Its pictures come back in normal mode. To film matches of the FMS with it, let a computer that stays on the " +
+	"field's network collect the pictures too: see \"Cameras and FMS mode\" in the guide to the cameras."
+
 // WatchProblem is one thing that is wrong, for people.
 type WatchProblem struct {
 	Code   string `json:"code"`
@@ -258,6 +262,7 @@ type watchedCamera struct {
 	name, label    string
 	state, problem string
 	live, tooOld   bool
+	cutOff         bool // See isCutOff.
 	video          bool
 	phone, network bool
 	warning        string
@@ -280,7 +285,8 @@ func (watch *Watch) cameras() []watchedCamera {
 			warning = "" // It is well again, and the warning only waits some seconds to be sure of that.
 		}
 		cameras = append(cameras, watchedCamera{name: one.Name, label: cmp.Or(one.Label, one.Name), state: one.State,
-			problem: one.Problem, live: one.Live, tooOld: one.tooOld, video: one.Video, phone: one.Kind == KindPhone,
+			problem: one.Problem, cutOff: receiver.isCutOff(one.From), live: one.Live,
+			tooOld: one.tooOld, video: one.Video, phone: one.Kind == KindPhone,
 			network: one.Kind == KindNetwork,
 			warning: warning, picture: one.picture, seen: one.LastSeen})
 	}
@@ -314,6 +320,9 @@ func (watch *Watch) look() {
 		!slices.ContainsFunc(problems, func(one WatchProblem) bool { return one.Code != "gone" }) {
 		problems = []WatchProblem{{Code: "no_cameras", Level: problemWarns, Short: "No camera sends pictures",
 			Text: "No camera sends pictures.", Do: "Look at the cameras' power and network, and at the cameras page."}}
+		if !slices.ContainsFunc(expected, func(camera watchedCamera) bool { return !camera.cutOff }) {
+			problems[0].Text, problems[0].Do = cutOff, cutOffDo
+		}
 	}
 	light := Light{Cameras: live, Expected: len(expected)}
 	starting, saving := false, false
@@ -377,6 +386,9 @@ func (watch *Watch) camera(camera watchedCamera, now time.Time) (wanted bool, pr
 		}
 		if now.Sub(one.missing) < patience {
 			return true, nil
+		}
+		if camera.cutOff {
+			return say("gone", "cannot be reached", cutOff, cutOffDo)
 		}
 		return say("gone", "sends no pictures", cmp.Or(camera.problem, "Nothing comes from this camera."),
 			"If it is not used any more, turn it off or remove it on the cameras page.")

@@ -47,17 +47,54 @@ cameras page instead ([streaming](../live-stream.md)).
 ## Cameras and FMS mode
 
 **In FMS mode, with a switch that separates the teams, the cameras of other computers do not reach the driver station computer.** Its cable
-then leads to its team's network only, and the other computers look for it on the field's network. Cameras that are plugged into the
-driver station computer itself go on, and so do their films. In normal mode all of them arrive.
+then leads to its team's network only, and that stays closed to the field's other computers on purpose. Cameras that are plugged into the
+driver station computer itself go on, and so do their films. The cameras page says why the others are missing. In normal mode all of them arrive.
 
-For films from every camera in matches with the FMS, let a computer that drives no robot collect them: give it the address `10.0.100.20` and a switch port of
-the field's network, and choose **Driver station computer** there in the setup program. The cameras page and the films are then on that computer, not in the
-Recordings window of the one that drives. The steps, and how one computer has both addresses in normal mode, are in
-[The field and its network](../network/index.md#if-that-computer-also-collects-the-cameras).
+For films from every camera in matches with the FMS, a computer that stays on the field's network has to collect them too. There are two ways:
+
+| | The field computer collects too | A computer of its own collects |
+|---|---|---|
+| You need | nothing more | one more Windows computer, which drives no robot |
+| Films of matches with the FMS | on the field computer. Those of the driver station computer's own cameras are on that one | all on the new computer, if the cameras are not plugged into the one that drives |
+| The pictures | are on the field computer as well: whoever uses it can see them | are on the new computer only |
+| Disk | about 2 GB for each camera and hour of film. It keeps up to 100 GB and then deletes the oldest | the same |
+| Load | each camera sends its 4.4 Mbit/s twice, and the computer that runs your matches writes films too | none for the computers that run the match |
+| [The watch page](../watch-page.md) in FMS mode | stops | goes on |
+
+### The field computer collects too
+
+We recommend this one. In normal mode the driver station computer goes on as before, with all cameras and their films.
+
+1. **Field computer:** look whether its disk has room, 100 GB or more. Run `galaxia-cameras-setup.exe` and choose **Driver station computer**, although it is not the
+    one. If people sign in to your FMS, give it a token ([how](../installing.md#the-cameras)). Answer Windows' question with **Yes**.
+    Choose the same again whenever you update: **Field computer** turns the collecting off.
+2. On the same computer open <http://localhost:8793>. Under **Where the pictures go** open **Send to a fixed address instead**, type `10.0.100.20` and press **Save**. Its own
+    cameras then go to both.
+3. **Every other computer with cameras**, but not the driver station computer: the same page, the same place, `10.0.100.20, 10.0.100.5`. On a Raspberry Pi type this
+    on another computer first, with your Pi's name, and open <http://localhost:8893>:
+
+    ```bash
+    ssh -L 8893:localhost:8793 pi@galaxia-camera.local
+    ```
+
+4. **Field computer:** open <http://localhost:8791>. Compare each computer's code and press **Let it in**. All cameras are there, except those of the driver station computer.
+5. Change to FMS mode, run a test match, and look at **Recordings** on the field computer.
+
+In normal mode both computers record, so the films are there twice. To have less of it on the field computer, press **Change** under *Recordings* on its cameras page.
+
+### A computer of its own collects
+
+Give it the address `10.0.100.20` and a switch port of the field's network, and choose **Driver station computer** there in the setup program. The steps are in
+[The field and its network](../network/index.md#a-computer-of-its-own).
 
 > [!NOTE]
-> **Not tried.** This is how the programs and the switch settings are written. Nobody has run cameras of several computers through
-> a match in FMS mode on a real field yet. Try it before the event, and [tell us](https://github.com/Galaxia5987/galaxia-fms/issues).
+> **Tried in simulation only.** With pretended networks the cameras stopped in FMS mode as described, and the field computer filmed a match with its own camera
+> and another computer's. Nobody has done it on a real field yet. Try it before the event, and
+> [tell us](https://github.com/Galaxia5987/galaxia-fms/issues).
+
+> [!IMPORTANT]
+> **With [a Cisco switch](../network/layer-3-cisco.md)** a station's port lets through only what a Driver Station needs. The camera program on the driver station
+> computer then does not hear the FMS either, and records no match by itself, not even with its own cameras.
 
 ## Where to hang them
 

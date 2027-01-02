@@ -126,19 +126,25 @@ It needs another address in each mode:
 
 **In FMS mode it cannot have both on one cable.** A station's port is in its team's network alone. Galaxia Driver Station says so, and **Get the address by itself** takes
 `10.0.100.20` off and keeps it for later. Cameras that are plugged into that computer itself go on. Pictures from other computers do not arrive until you are
-back in normal mode and have pressed **Put 10.0.100.20/24 back**.
+back in normal mode and have pressed **Put 10.0.100.20/24 back**. [The watch page](../watch-page.md) cannot be reached from the other network in that time either.
 
-To have every camera during matches with the FMS, collect them on a computer that drives no robot:
+To have every camera during matches with the FMS, a computer on the field's own network collects them. We recommend that **the field computer collects too**: it needs no other
+computer, and the steps are in [Cameras and FMS mode](../cameras/choosing-and-placing.md#the-field-computer-collects-too).
+
+#### A computer of its own
+
+The other way is a computer that drives no robot. It keeps the field computer free, and the watch page goes on in FMS mode:
 
 1. Plug it into a free port of the field network, not one of the ports 1 to 6.
-2. Give it the address `10.0.100.20`, mask `255.255.255.0`. No other computer may have that one.
+2. Give it the address `10.0.100.20`, mask `255.255.255.0`, and the gateway `10.0.100.9` if the field's router brings the internet. No other computer may have that address: give the
+    driver station computer another one for normal mode.
 3. Run `galaxia-cameras-setup.exe` there and choose **Driver station computer**, although it drives no robot. See [Cameras](../cameras.md).
 
 The cameras' page and the films are then only on that computer, and not under **Recordings** on the one that drives.
 
 > [!NOTE]
-> Both addresses on one cable in normal mode were used on one real field, in December 2026. What is said here about FMS mode follows from the
-> programs and the switch's settings. Nobody has tried it with cameras on a real field yet.
+> Both addresses on one cable in normal mode were used on one real field, in December 2026. What is said here about FMS mode was tried with the real
+> programs on pretended networks, and not with cameras on a real field yet.
 
 ## What has run on a real field
 

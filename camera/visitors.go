@@ -535,6 +535,11 @@ func (visitors *Visitors) tell() visitorsTold {
 	visitors.mutex.Lock()
 	defer visitors.mutex.Unlock()
 	told.Problem = visitors.problem
+	// The field's router leads to this computer's address there.
+	if told.Problem == "" && settings.On && settings.Address != "" && len(visitors.receiver.ownField()) == 0 {
+		told.Problem = "This computer is not on the field's network now, so nobody can come in through the router. In FMS mode a " +
+			"driver station computer is only on its team's network. The watch page works again in normal mode."
+	}
 	for _, at := range visitors.watching {
 		if visitors.now().Sub(at) <= watchingLasts {
 			told.Watching++

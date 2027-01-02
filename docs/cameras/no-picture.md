@@ -71,6 +71,7 @@ For somebody at the field whose camera shows nothing, or something old. Find the
 | **The driver station PC does not answer** | Is it on, and on the field's network? It goes on by itself when it answers. In FMS mode that is [expected](choosing-and-placing.md#cameras-and-fms-mode) |
 | **Let the other computers' cameras in** (on the driver station computer) | Press **Let them in**, and answer Windows' question with **Yes** |
 | **The computer ... is not heard from** | That computer is off, asleep or not on the network. Turn off sleep in Windows' power settings |
+| **This computer is not on the field's network now** (on the driver station computer) | In FMS mode that is so, and nothing is broken. The cameras come back in normal mode. To have them in matches too, see [Cameras and FMS mode](choosing-and-placing.md#cameras-and-fms-mode). In normal mode: press **Put 10.0.100.20/24 back** in Galaxia Driver Station |
 | **A camera on another computer is also called ...** | Press **Rename** at one of them, on its computer |
 | **The driver station PC has as many cameras as it can take** | 16. Remove one that is not used any more |
 | **The driver station PC cannot save the pictures** | Its disk is full |
