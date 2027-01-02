@@ -125,3 +125,58 @@ func TestDockTheStopsUnderAStrip(t *testing.T) {
 	releaseStrip()
 	assert.True(t, workSoon(t, func(work Rect) bool { return work == before.Work }), "%v", primaryMonitor(t).Work)
 }
+
+// Windows can put the strip back where it was while its line is taken out of the work area.
+func TestDockHoldsItsPlace(t *testing.T) {
+	before := primaryMonitor(t)
+	window := openTestWindow(t, "Galaxia strip test 3")
+	window.Frameless()
+	old := window.Rect()
+	edge := Rect{X: before.Work.X, Y: before.Work.Y, Width: before.Work.Width, Height: 40}
+	putBack := make(chan bool, 1)
+	go func() {
+		for end := time.Now().Add(5 * time.Second); time.Now().Before(end); time.Sleep(time.Millisecond) {
+			if window.Rect() == edge {
+				time.Sleep(50 * time.Millisecond)
+				window.Place(old)
+				putBack <- true
+				return
+			}
+		}
+		putBack <- false
+	}()
+	release, err := window.Dock(edge, EdgeTop)
+	defer release()
+	assert.True(t, <-putBack)
+	if err != nil {
+		t.Skipf("this session has no shell that keeps lines free: %v", err)
+	}
+	assert.Equal(t, edge, window.Rect())
+	release()
+	assert.True(t, workSoon(t, func(work Rect) bool { return work == before.Work }))
+}
+
+// A window that is closed while it is put in its place is not waited for.
+func TestDockEndsWithItsWindow(t *testing.T) {
+	before := primaryMonitor(t)
+	window := openTestWindow(t, "Galaxia strip test 4")
+	window.Frameless()
+	edge := Rect{X: before.Work.X, Y: before.Work.Y, Width: before.Work.Width, Height: 40}
+	closed := make(chan time.Time, 1)
+	go func() {
+		for end := time.Now().Add(5 * time.Second); window.Rect() != edge && time.Now().Before(end); {
+			time.Sleep(time.Millisecond)
+		}
+		_, _, _ = user32.NewProc("SendMessageW").Call(window.handle, 0x0010, 0, 0) // WM_CLOSE
+		closed <- time.Now()
+	}()
+	release, err := window.Dock(edge, EdgeTop)
+	ended := time.Now()
+	release()
+	if err == errNoReservation || err == errReservationElsewhere {
+		t.Skipf("this session has no shell that keeps lines free: %v", err)
+	}
+	assert.Equal(t, errMovedAway, err)
+	assert.Less(t, ended.Sub(<-closed), 200*time.Millisecond)
+	assert.True(t, workSoon(t, func(work Rect) bool { return work == before.Work }))
+}

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"golang.org/x/sys/windows"
 	"sync"
+	"time"
 	"unsafe"
 )
 
@@ -11,6 +12,7 @@ var (
 	shell32                 = windows.NewLazySystemDLL("shell32.dll")
 	procAppBarMessage       = shell32.NewProc("SHAppBarMessage")
 	procSetWindowLongPtr    = user32.NewProc("SetWindowLongPtrW")
+	procIsWindow            = user32.NewProc("IsWindow")
 	gwlStyle                = ^uintptr(15) // -16
 	wsPopup                 = uintptr(0x80000000)
 	wsVisible               = uintptr(0x10000000)
@@ -24,6 +26,7 @@ var (
 	swpTopmost              = ^uintptr(0) // HWND_TOPMOST, -1
 	wmUser                  = uint32(0x0400)
 	errNoReservation        = errors.New("Windows did not keep its place free")
+	errMovedAway            = errors.New("Windows keeps its place free but puts the window elsewhere")
 	errReservationElsewhere = errors.New("another bar has that edge of the screen")
 )
 
@@ -90,6 +93,27 @@ func (window *Window) Dock(place Rect, edge Edge) (func(), error) {
 	}
 	data.Rect = winRect{int32(place.X), int32(place.Y), int32(place.Right()), int32(place.Bottom())}
 	appBar(abmSetPos, &data)
-	window.Place(place)
+	if !window.placeToStay(place) {
+		return remove, errMovedAway
+	}
 	return remove, nil
+}
+
+// placeToStay places the window and looks that it stays there: the shell takes the place out of the work area a moment
+// after it was asked to, and Windows, which then goes through all windows, can put this one back where it was before.
+func (window *Window) placeToStay(place Rect) bool {
+	window.Place(place)
+	placed, end := time.Now(), time.Now().Add(time.Second)
+	for time.Since(placed) < 250*time.Millisecond {
+		time.Sleep(10 * time.Millisecond)
+		// A window that was closed meanwhile stays nowhere.
+		if open, _, _ := procIsWindow.Call(window.handle); open == 0 || time.Now().After(end) {
+			return false
+		}
+		if window.Rect() != place {
+			window.Place(place)
+			placed = time.Now()
+		}
+	}
+	return true
 }
