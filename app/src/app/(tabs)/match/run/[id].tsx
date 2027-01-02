@@ -10,7 +10,7 @@ import { standingOf } from '@/lib/practice-results';
 import { cyclesIn, pointsOf } from '@/lib/practice-runs';
 import { dayAndTime } from '@/lib/words';
 import { useAsk } from '@/store/dialog';
-import { useClient, useLive, useMay } from '@/store/session';
+import { useClient, useLive, useMayPractise } from '@/store/session';
 import { useRequest } from '@/store/use-request';
 import { t } from '@/strings';
 import { t as p } from '@/strings/app-practice';
@@ -20,7 +20,7 @@ export default function Run() {
   const client = useClient();
   const ask = useAsk();
   const game = useLive('game');
-  const mayRun = useMay('run_matches');
+  const mayRun = useMayPractise();
   const { run: act, busy, error: failed } = useAction();
   const [driver, setDriver] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
