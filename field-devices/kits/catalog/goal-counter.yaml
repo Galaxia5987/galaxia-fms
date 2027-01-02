@@ -13,6 +13,7 @@ build:
   - Aim the sender and the receiver at each other until the number stands still, then tighten the screws.
   - Keep sun and stage lights off the receiver.
   - Drop 20 pieces before each event day and compare the number.
+  - With the light, a 5 V supply feeds the strip and the board. Take the wire off an ESP32 DevKit's 5V pin before you plug in USB.
 without_fms: >-
   It goes on counting. What it counted while the FMS was gone is added when it comes back, unless the board itself
   restarted.

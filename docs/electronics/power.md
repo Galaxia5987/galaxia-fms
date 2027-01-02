@@ -69,7 +69,7 @@ limits the brightness: **Brightness** is 0.5 for most devices, which halves the 
 
 | LEDs (60 a metre) | At full white, no limit | At brightness 0.5 | Supply at brightness 0.5 | Supply with no limit |
 |---|---|---|---|---|
-| 30 (0.5 m) | 1.8 A | 0.9 A | 5 V 3 A | 5 V 3 A |
+| 30 (0.5 m) | 1.8 A | 0.9 A | 5 V 2 A | 5 V 3 A |
 | 60 (1 m) | 3.6 A | 1.8 A | 5 V 3 A | 5 V 5 A |
 | 150 (2.5 m) | 9 A | 4.5 A | 5 V 10 A | Split the strip |
 | 300 (5 m) | 18 A | 9 A | Split the strip | Split the strip |

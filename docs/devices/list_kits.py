@@ -46,8 +46,8 @@ boards, power and wiring.
 > one. Anything that moves needs a cover, and a fuse or plug that you pull before you reach in.
 
 > [!IMPORTANT]
-> Some drawings feed a short LED strip from the 5 V pin of an ESP32 DevKit, behind its USB charger, such as the Goal counter.
-> Give a strip its own 5 V supply instead, with its ground joined to the board's.
+> An LED strip has its own 5 V supply and a fuse, which feed the board too. Before you plug a USB cable into an ESP32 DevKit, take
+> the wire off its 5V pin.
 
 Each drawing is for the board that suits the device best. The link under it has the full parts list with notes, and the
 drawing for the other board if there is one.
