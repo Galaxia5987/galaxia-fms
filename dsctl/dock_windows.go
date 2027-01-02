@@ -4,6 +4,7 @@ import (
 	"errors"
 	"golang.org/x/sys/windows"
 	"sync"
+	"time"
 	"unsafe"
 )
 
@@ -11,6 +12,7 @@ var (
 	shell32                 = windows.NewLazySystemDLL("shell32.dll")
 	procAppBarMessage       = shell32.NewProc("SHAppBarMessage")
 	procSetWindowLongPtr    = user32.NewProc("SetWindowLongPtrW")
+	procIsWindow            = user32.NewProc("IsWindow")
 	gwlStyle                = ^uintptr(15) // -16
 	wsPopup                 = uintptr(0x80000000)
 	wsVisible               = uintptr(0x10000000)
@@ -24,6 +26,7 @@ var (
 	swpTopmost              = ^uintptr(0) // HWND_TOPMOST, -1
 	wmUser                  = uint32(0x0400)
 	errNoReservation        = errors.New("Windows did not keep its place free")
+	errMovedAway            = errors.New("Windows keeps its place free but puts the window elsewhere")
 	errReservationElsewhere = errors.New("another bar has that edge of the screen")
 )
 
@@ -90,6 +93,37 @@ func (window *Window) Dock(place Rect, edge Edge) (func(), error) {
 	}
 	data.Rect = winRect{int32(place.X), int32(place.Y), int32(place.Right()), int32(place.Bottom())}
 	appBar(abmSetPos, &data)
-	window.Place(place)
+	if !window.placeToStay(place) {
+		return remove, errMovedAway
+	}
 	return remove, nil
+}
+
+// placeToStay places the window and looks that it stays: the shell takes the place out of the work area a moment after it
+// was asked to, and Windows, which then goes through all windows, can put this one back where it was before. A window that
+// rests anywhere else is left there: scaling or a smallest size can keep it from filling its place exactly.
+func (window *Window) placeToStay(place Rect) bool {
+	before := window.Rect()
+	window.Place(place)
+	near := func(a, b int) bool { return max(a-b, b-a) <= 4 }
+	atCorner := near(before.X, place.X) && near(before.Y, place.Y)
+	if atCorner && near(before.Width, place.Width) && near(before.Height, place.Height) {
+		return true // It was there already, and back is no other place.
+	}
+	placed, end := time.Now(), time.Now().Add(time.Second)
+	for time.Since(placed) < 250*time.Millisecond {
+		time.Sleep(10 * time.Millisecond)
+		// A window that was closed meanwhile stays nowhere.
+		if open, _, _ := procIsWindow.Call(window.handle); open == 0 {
+			return false
+		}
+		if time.Now().After(end) {
+			return atCorner // Right but for its size: it takes no other.
+		}
+		if window.Rect() == before {
+			window.Place(place)
+			placed = time.Now()
+		}
+	}
+	return true
 }

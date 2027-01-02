@@ -125,3 +125,99 @@ func TestDockTheStopsUnderAStrip(t *testing.T) {
 	releaseStrip()
 	assert.True(t, workSoon(t, func(work Rect) bool { return work == before.Work }), "%v", primaryMonitor(t).Work)
 }
+
+// Windows can put the strip back where it was while its line is taken out of the work area.
+func TestDockHoldsItsPlace(t *testing.T) {
+	before := primaryMonitor(t)
+	window := openTestWindow(t, "Galaxia strip test 3")
+	window.Frameless()
+	old := window.Rect()
+	edge := Rect{X: before.Work.X, Y: before.Work.Y, Width: before.Work.Width, Height: 40}
+	putBack := make(chan bool, 1)
+	go func() {
+		for end := time.Now().Add(5 * time.Second); time.Now().Before(end); time.Sleep(time.Millisecond) {
+			if window.Rect() == edge {
+				time.Sleep(50 * time.Millisecond)
+				window.Place(old)
+				putBack <- true
+				return
+			}
+		}
+		putBack <- false
+	}()
+	release, err := window.Dock(edge, EdgeTop)
+	defer release()
+	assert.True(t, <-putBack)
+	if err != nil {
+		t.Skipf("this session has no shell that keeps lines free: %v", err)
+	}
+	assert.Equal(t, edge, window.Rect())
+	release()
+	assert.True(t, workSoon(t, func(work Rect) bool { return work == before.Work }))
+}
+
+// A window that is closed while it is put in its place is not waited for.
+func TestDockEndsWithItsWindow(t *testing.T) {
+	before := primaryMonitor(t)
+	window := openTestWindow(t, "Galaxia strip test 4")
+	window.Frameless()
+	edge := Rect{X: before.Work.X, Y: before.Work.Y, Width: before.Work.Width, Height: 40}
+	closed := make(chan time.Time, 1)
+	go func() {
+		for end := time.Now().Add(5 * time.Second); window.Rect() != edge && time.Now().Before(end); {
+			time.Sleep(time.Millisecond)
+		}
+		_, _, _ = user32.NewProc("SendMessageW").Call(window.handle, 0x0010, 0, 0) // WM_CLOSE
+		closed <- time.Now()
+	}()
+	release, err := window.Dock(edge, EdgeTop)
+	ended := time.Now()
+	release()
+	if err == errNoReservation || err == errReservationElsewhere {
+		t.Skipf("this session has no shell that keeps lines free: %v", err)
+	}
+	assert.Equal(t, errMovedAway, err)
+	assert.Less(t, ended.Sub(<-closed), 200*time.Millisecond)
+	assert.True(t, workSoon(t, func(work Rect) bool { return work == before.Work }))
+}
+
+// A window that cannot be as small as its place rests where Windows lets it, and is not moved again and again.
+func TestDockTakesAWindowThatDoesNotFit(t *testing.T) {
+	before := primaryMonitor(t)
+	window := openTestWindow(t, "Galaxia strip test 5") // With its title bar, Windows keeps it higher than this.
+	old := window.Rect()
+	edge := Rect{X: before.Work.X, Y: before.Work.Y, Width: before.Work.Width, Height: 10}
+	nudged := make(chan Rect, 1)
+	go func() {
+		for end := time.Now().Add(5 * time.Second); window.Rect() == old && time.Now().Before(end); {
+			time.Sleep(time.Millisecond)
+		}
+		time.Sleep(50 * time.Millisecond)
+		rests := window.Rect()
+		// A few pixels on, so that a second move would show.
+		_, _, _ = procSetWindowPos.Call(window.handle, 0, 20, 20, 0, 0, swpNoSize|swpNoZOrder|swpNoActivate)
+		nudged <- rests
+	}()
+	release, err := window.Dock(edge, EdgeTop)
+	defer release()
+	rests := <-nudged
+	if err == errNoReservation || err == errReservationElsewhere {
+		t.Skipf("this session has no shell that keeps lines free: %v", err)
+	}
+	assert.Nil(t, err)
+	assert.NotEqual(t, old, rests)
+	assert.Greater(t, rests.Height, edge.Height, "the window was to be too large for its place")
+	assert.Equal(t, rests.Y+20-edge.Y, window.Rect().Y, "moved once and then left alone")
+	release()
+	assert.True(t, workSoon(t, func(work Rect) bool { return work == before.Work }))
+
+	// Nor is it an error when it rested there before.
+	window.Place(edge)
+	assert.Equal(t, rests, window.Rect())
+	again, err := window.Dock(edge, EdgeTop)
+	defer again()
+	assert.Nil(t, err)
+	assert.Equal(t, rests, window.Rect())
+	again()
+	assert.True(t, workSoon(t, func(work Rect) bool { return work == before.Work }))
+}
