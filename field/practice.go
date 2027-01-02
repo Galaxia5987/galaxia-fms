@@ -432,6 +432,8 @@ func (arena *Arena) leavePractice(next *model.Match) {
 	arena.savePracticeScore()
 	arena.endDrill()
 	arena.practice = nil
+	// The clock does not tick before a match, so nothing else would take the time of the practised part off the screens.
+	arena.MatchTimeNotifier.Notify()
 }
 
 // closePracticeRecord closes the record of a run that Galaxia itself was closed in. Practice is not put back on the

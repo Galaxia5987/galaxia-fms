@@ -324,7 +324,7 @@ The old `matchTiming` message is gone: phase lengths are in the game view.
 
 `PhaseIndex` is -1 and `PhaseId` is empty outside `InMatch`. `TimeoutDurationSec` is the length of the timeout
 or break that is counting down (or of the last one); during `TimeoutActive`, `MatchTimeSec` counts up towards
-it. Sent once a second and on every state or phase change.
+it. Sent once a second, on every state or phase change, and when driver practice comes on or leaves the field.
 
 ### `countdown`
 
