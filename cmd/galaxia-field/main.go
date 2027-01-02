@@ -93,6 +93,12 @@ func main() {
 			}
 		}
 		profile.ShareRadios()
+		if profile.RobotRadio.TeamNumber == 0 {
+			profile.RobotRadio.TeamNumber = fieldctl.SimulatedTeam
+			if err = profile.Validate(); err != nil {
+				fail(err)
+			}
+		}
 		simulated := fieldctl.NewSimulatedHardware(profile, "normal")
 		simulated.Speed = 4
 		if err = simulated.SetFault(*simulateFault); err != nil {

@@ -2,6 +2,8 @@ package fieldctl
 
 import (
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"os"
 	"path/filepath"
 	"testing"
 )
@@ -88,6 +90,7 @@ func TestDriverStationModeSharesFmsRadio(t *testing.T) {
 
 func TestValidateTheRadiosTeamNetwork(t *testing.T) {
 	profile := DefaultProfile()
+	profile.RobotRadio.TeamNumber = 5987
 	assert.Nil(t, profile.Validate())
 	profile.RobotRadio.TeamNumber = 0 // an emptied number field on the Radio tab
 	assert.Nil(t, profile.Validate(), "a profile on disk still loads")
@@ -131,4 +134,78 @@ func TestTwoJobsCannotShareASwitchPort(t *testing.T) {
 	assert.ErrorContains(t, profile.ValidateEdit(), "switch port -4 for Blue 1 driver station is not a port number")
 	profile.Switch.Ports["blue1"] = 4
 	assert.Nil(t, profile.ValidateEdit())
+}
+
+func TestANewFieldHasNobodysTeamOrWifi(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "galaxia-field.yaml")
+	_, err := LoadProfile(path)
+	require.Nil(t, err)
+	profile, err := LoadProfile(path)
+	require.Nil(t, err)
+	assert.Zero(t, profile.RobotRadio.TeamNumber)
+	assert.Zero(t, profile.Modes["normal"].Radio.TeamAccessPoint.TeamNumber)
+	assert.Equal(t, &WifiSettings{}, profile.DevicesWifi)
+	for _, step := range InternetSteps(profile) {
+		assert.NotContains(t, step, "galaxia-devices")
+	}
+
+	// The first-run guide saves each page, the field's name before the team number.
+	assert.Nil(t, profile.ValidateEdit())
+	profile.RobotRadio.WpaKey6 = "goodKey123"
+	assert.ErrorContains(t, profile.ValidateEdit(), "enter the robot's team number")
+	profile.RobotRadio.TeamNumber = 1690
+	assert.Nil(t, profile.ValidateEdit())
+
+	// Choosing another switch keeps the VLAN that a new switch has all its ports in, also after a restart.
+	profile.Switch.Driver, profile.Switch.Model = "procurve", oldDefaultSwitchModel
+	require.Nil(t, profile.Save())
+	profile, err = LoadProfile(path)
+	require.Nil(t, err)
+	assert.Equal(t, "procurve", profile.Switch.Driver)
+	assert.Contains(t, ProCurveCommands(profile, "normal"), "vlan 1")
+	assert.NotContains(t, ProCurveCommands(profile, "fms"), "vlan 100")
+}
+
+func TestNormalModeAsksForTheTeamNumber(t *testing.T) {
+	controller, _ := simulatedController(t, "fms")
+	controller.Profile.RobotRadio = RobotRadioSettings{}
+	controller.Profile.Modes["normal"].Radio.TeamAccessPoint = &TeamAccessPoint{}
+	controller.Refresh(t.Context())
+	require.Nil(t, controller.Start("normal"))
+	change := waitForChange(t, controller)
+	assert.Equal(t, "failed", change.State)
+	for _, step := range change.Steps {
+		if step.Id == "radio-config" {
+			assert.Equal(t, StepFailed, step.State)
+			assert.Contains(t, step.Error, "no team number is saved")
+		}
+	}
+}
+
+// A profile saved before the devices' Wi-Fi could be named goes on showing what the app always said, with its team.
+func TestAProfileFromBeforeShowsTheSameWifi(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "galaxia-field.yaml")
+	old := DefaultProfile()
+	old.UseHP1700()
+	old.RobotRadio.TeamNumber, old.DevicesWifi = 5987, nil
+	old.SetPath(path)
+	require.Nil(t, old.Save())
+	before, _ := os.ReadFile(path)
+	require.NotContains(t, string(before), "devices_wifi")
+	loaded, err := LoadProfile(path)
+	require.Nil(t, err)
+	assert.Equal(t, &WifiSettings{Name: "galaxia-devices", Password: "galaxia-field"}, loaded.DevicesWifi)
+	assert.Equal(t, 5987, loaded.Modes["normal"].Radio.TeamAccessPoint.TeamNumber)
+	after, _ := os.ReadFile(path)
+	assert.Equal(t, string(before), string(after), "loading it writes nothing")
+
+	// Its backup, without the Wi-Fi, leaves the name this field has.
+	backup, err := loaded.Backup(false)
+	require.Nil(t, err)
+	assert.Equal(t, "galaxia-field", backup.Secrets["devices_wifi/password"])
+	own := DefaultProfile()
+	own.DevicesWifi = &WifiSettings{Name: "Our field", Password: "ourPassword"}
+	restored, err := own.FromBackup(&ProfileBackup{Profile: string(before)}, false)
+	require.Nil(t, err)
+	assert.Equal(t, own.DevicesWifi, restored.DevicesWifi)
 }

@@ -19,9 +19,9 @@ A Wi-Fi router, a cable, and ten minutes. If this router should also bring the i
 2. Give the Wi-Fi a name, and **a password of your own**.
 
     > [!IMPORTANT]
-    > Galaxia's examples and its screen list use the name `galaxia-devices` and the password `galaxia-field`. Everybody can read that password here. Whoever is on this Wi-Fi
-    > reaches the FMS, and the robot in normal mode. Choose your own, and put the same one into each device. Galaxia Field's list goes on
-    > showing the example.
+    > Galaxia's examples use the name `galaxia-devices` and the password `galaxia-field`. Everybody can read that password here. Whoever is on this Wi-Fi
+    > reaches the FMS, and the robot in normal mode. Choose your own, and put the same one into each device. After version 1.6.2, type it on
+    > Galaxia Field's **Setup** tab too, under **Field devices' Wi-Fi**: the list of screens shows it then. Up to 1.6.2 that list always shows the example.
 
 3. Let it give out the addresses `10.0.100.100` to `10.0.100.199`, mask `255.255.255.0`. Some routers cannot do that in access point mode. Then give each
    device a fixed address in that range.

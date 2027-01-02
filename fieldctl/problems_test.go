@@ -11,6 +11,7 @@ import (
 // goodFacts is a field in a mode with nothing wrong.
 func goodFacts(mode string) problemFacts {
 	profile := DefaultProfile()
+	profile.RobotRadio.TeamNumber = SimulatedTeam
 	profile.UseHP1700()
 	config := profile.Modes[mode]
 	if config.Radio.TeamAccessPoint != nil {
@@ -342,6 +343,7 @@ func TestMaybeCableAdapter(t *testing.T) {
 
 func TestDescribeAdapters(t *testing.T) {
 	profile := DefaultProfile()
+	profile.RobotRadio.TeamNumber = 5987
 	cable := func(name string, addresses ...string) AdapterState {
 		return AdapterState{Name: name, Plugged: true, Addresses: addresses}
 	}
