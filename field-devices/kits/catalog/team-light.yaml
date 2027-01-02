@@ -9,4 +9,5 @@ case: node_base
 build:
   - Choose what it shows on the FMS's Lighting page.
   - Set the number of LEDs before you load the board. It also sets how big the supply has to be.
+  - The 5 V supply feeds the strip and the board. Take the wire off an ESP32 DevKit's 5V pin before you plug in USB.
 without_fms: Two amber LEDs blink slowly, so that a dark strip means no power.

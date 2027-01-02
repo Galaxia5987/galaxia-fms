@@ -902,6 +902,19 @@ function modeRadioFields(id, mode, modes) {
   field("Firmware checksum", checksum)];
 }
 
+// switchText says what the app does with the chosen kind of switch, and which VLAN the field network is.
+function switchText(profile) {
+  const ports = (profile.modes && profile.modes.fms && profile.modes.fms.switch && profile.modes.fms.switch.ports) || {};
+  const vlan = "VLAN " + ((ports.fms && ports.fms.untagged) || 1);
+  switch (profile.switch.driver) {
+    case "hp1700":
+      return "An HP ProCurve 1700: it has only a web page, so a mode change shows the clicks to make on it, and the app reads the switch over SNMP (on from the factory) to show its ports and to go on once the VLANs match. The field network is VLAN 1, the only VLAN the switch's own address can be in.";
+    case "procurve":
+      return "An HP ProCurve with a command line: the app can set its VLANs over Telnet (on by default) or SSH. Press Identify to read the exact model from the switch. The field network is " + vlan + ": the switch's own address and this computer's port have to be in it.";
+  }
+  return "Another switch: a mode change lists the VLANs for you to set on it. The field network is " + vlan + ": the switch's own address and this computer's port have to be in it.";
+}
+
 function renderSetup() {
   const profile = setup.profile;
   const sw = profile.switch || (profile.switch = {});
@@ -918,9 +931,7 @@ function renderSetup() {
 
   cards.push(el("div", { class: "setup-card" },
     el("h3", {}, "Switch"),
-    el("p", { class: "muted" }, setup.profile.switch.driver === "hp1700"
-      ? "An HP ProCurve 1700: it has only a web page, so a mode change shows the clicks to make on it, and the app reads the switch over SNMP (on from the factory) to show its ports and to go on once the VLANs match. The field network is VLAN 1, the only VLAN the switch's own address can be in."
-      : "An HP ProCurve with a command line: the app can set its VLANs over Telnet (on by default) or SSH. Press Identify to read the exact model from the switch."),
+    el("p", { class: "muted" }, switchText(profile)),
     el("div", { class: "row" },
       field("Driver", bind(["switch", "driver"], { choices: switchDrivers, rerender: true })),
       setup.profile.switch.driver === "procurve"
@@ -962,6 +973,11 @@ function renderSetup() {
   const wifiBox = el("input", { type: "checkbox" });
   wifiBox.checked = !!internet.wifi;
   wifiBox.onchange = () => { internet.wifi = wifiBox.checked; };
+  cards.push(el("div", { class: "setup-card" },
+    el("h3", {}, "Field devices' Wi-Fi"),
+    el("p", { class: "muted" }, "The name and password you gave the Wi-Fi router for field devices, phones and screens. The Field tab shows them with the list of screens. This does not change the router."),
+    wifiFields()));
+
   cards.push(el("div", { class: "setup-card" },
     el("h3", {}, "Internet"),
     el("p", { class: "muted" }, "The venue's internet cable goes into the switch on a VLAN of its own, with the field Wi-Fi router's WAN port. The router, in router mode on the field's addresses, gives this computer and the Wi-Fi's phones the internet while it is on (the Internet tile on the Field tab). Leave the router's address empty for no internet."),
@@ -1043,11 +1059,25 @@ function qrButton(url, onclick) {
   return el("button", { class: "screen-qr", title: "Show larger", onclick, html: qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) });
 }
 
+// wifiText is the field devices' Wi-Fi in a sentence, with the name and password this field gave it.
+function wifiText(wifi) {
+  if (!wifi.name) return ["the field devices' Wi-Fi"];
+  return ["the Wi-Fi ", el("strong", {}, wifi.name),
+    ...(wifi.password ? [" (password ", el("strong", {}, wifi.password), ")"] : [])];
+}
+
+// wifiFields edit that name and password.
+function wifiFields() {
+  return el("div", { class: "row" },
+    field("Wi-Fi name", bind(["devices_wifi", "name"])),
+    field("Wi-Fi password", bind(["devices_wifi", "password"])));
+}
+
 function renderScreens(profile) {
   const base = ((profile && profile.fms && profile.fms.driver_station_url) || "http://10.0.100.5:8080").replace(/\/+$/, "");
-  const ssid = "galaxia-devices", password = "galaxia-field";
-  $("#screens-how").replaceChildren("Join the Wi-Fi ", el("strong", {}, ssid), " (password ", el("strong", {}, password),
-    ") on the TV, laptop or phone, then scan a code or type the address. Displays need no login; referee and " +
+  const wifi = (profile && profile.devices_wifi) || {};
+  $("#screens-how").replaceChildren("Join ", ...wifiText(wifi), " on the TV, laptop or phone, then scan a code or type the address. " +
+    (profile && !wifi.name ? "Type its name and password on Setup, and they show here. " : "") + "Displays need no login; referee and " +
     "scoring panels ask for one if Galaxia has logins. The Wi-Fi router on port " +
     ((profile && profile.switch && profile.switch.ports && profile.switch.ports.devices) || 9) +
     " must be in access point mode, or in router mode only as Setup → Internet sets it up (its LAN on the field's own addresses).");
@@ -1055,7 +1085,7 @@ function renderScreens(profile) {
     const url = base + path;
     const big = () => modal(name, el("div", { class: "screen-big" }, qrButton(url),
       el("a", { href: url, target: "_blank", rel: "noopener" }, url),
-      el("p", { class: "muted" }, "On the Wi-Fi " + ssid + ", password " + password + ".")));
+      el("p", { class: "muted" }, "On ", ...wifiText(wifi), ".")));
     return el("div", { class: "screen" }, qrButton(url, big),
       el("div", {}, el("div", { class: "screen-name" }, name), el("div", { class: "screen-detail muted" }, detail),
         el("a", { class: "screen-url", href: url, target: "_blank", rel: "noopener" }, url)));
@@ -1086,11 +1116,12 @@ async function guide(step = 0) {
       field("Network adapter to the switch", bind(["network_adapter"], { choices: adapterChoices() }),
         "This computer gets " + fieldAddress(profile) + " on it in every mode."))],
     () => ["The switch", el("div", {},
-      el("p", { class: "muted" }, "Your switch is an HP ProCurve 1700-24. It has a web page and no command line, " +
+      el("p", { class: "muted" }, "An HP ProCurve 1700-24 has a web page and no command line, " +
         "so a mode change sets the VLANs by filling in that page itself, then checks them over SNMP. If the page " +
         "cannot be reached, it lists the clicks to make there instead. Its address from the factory is " +
         "192.168.2.10; set it to 10.0.100.3 on its page (System, IP Address) so it is on the field network. " +
         "Keep SNMP on (it is from the factory)."),
+      el("p", { class: "muted" }, "For another switch, choose it here: Setup then says what the app does with it, and has its password."),
       field("Which switch", bind(["switch", "driver"], { choices: switchDrivers })),
       el("div", { class: "row" },
         field("Address", bind(["switch", "address"], { placeholder: "10.0.100.3" })),
@@ -1104,7 +1135,7 @@ async function guide(step = 0) {
       el("p", { class: "muted" }, "Different ports? Change them on Setup → Switch ports, then this table follows."))],
     () => ["The radio", el("div", {},
       el("p", { class: "muted" }, "Your robot's team number and the 6 GHz Wi-Fi key its radio joins the field with " +
-        "(8 to 16 letters and digits). The Radio tab programs the robot radio with them and has the steps for each mode."),
+        "(8 to 16 letters and digits). Normal mode needs both; you can leave them empty until then. The Radio tab programs the robot radio with them and has the steps for each mode."),
       el("div", { class: "row" },
         field("Team number", bind(["robot_radio", "team_number"], { type: "number" })),
         field("6 GHz Wi-Fi key", bind(["robot_radio", "wpa_key_6ghz"]))),
@@ -1119,14 +1150,13 @@ async function guide(step = 0) {
       profile.internet && profile.internet.router
         ? el("p", {}, "The Wi-Fi router is set up for the internet (Setup → Internet has its steps): in router " +
           "mode, one of its LAN ports into switch port " + devicesPort(profile) + " and its WAN port into switch port " +
-          (profile.internet.router_port || 22) + ". Its network stays ", el("strong", {}, "galaxia-devices"),
-          " with the password ", el("strong", {}, "galaxia-field"), ".")
+          (profile.internet.router_port || 22) + ". It keeps its Wi-Fi name and password.")
         : el("p", {}, "Plug one of the LAN ports of a 2.4 GHz Wi-Fi router, set to access point mode, into switch port " +
-          devicesPort(profile) + ". Name its network ",
-          el("strong", {}, "galaxia-devices"), " with the password ", el("strong", {}, "galaxia-field"),
-          ", and let it hand out 10.0.100.100 to 10.0.100.199."),
-      el("p", { class: "muted" }, "ESP32s and Raspberry Pis running the code in field-devices/ join it as they " +
-        "are, and phones and tablets on it open Galaxia at " +
+          devicesPort(profile) + ". Give its Wi-Fi a name and a password of your own, and let it hand out 10.0.100.100 to 10.0.100.199."),
+      el("p", {}, "Type them here too. This app shows them to whoever sets up a screen; it does not set the router."),
+      wifiFields(),
+      el("p", { class: "muted" }, "Give ESP32s and Raspberry Pis the same name and password: the code in field-devices/ " +
+        "starts with an example that is public. Phones and tablets on it open Galaxia at " +
         ((profile.fms && profile.fms.driver_station_url) || "http://10.0.100.5:8080") + "."))],
     () => ["Firewall", el("div", {},
       el("p", { class: "muted" }, "Driver stations, field devices and phones reach this computer through Windows' " +

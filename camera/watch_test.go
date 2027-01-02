@@ -11,6 +11,7 @@ import (
 	"image/jpeg"
 	"io"
 	"math/rand/v2"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -533,4 +534,38 @@ func BenchmarkLookIntoAPicture(b *testing.B) {
 		decoded, _ := jpeg.Decode(bytes.NewReader(data.Bytes()))
 		newScene(decoded).nothing()
 	}
+}
+
+// In FMS mode the driver station PC is in its team's network, and the other computers' cameras are not to blame.
+func TestLightWhenThisComputerIsOffTheField(t *testing.T) {
+	bench := newWatchBench(t, "own", "pi")
+	receiver := bench.receiver
+	receiver.feeds["own"].From, receiver.feeds["pi"].From = "127.0.0.1", "10.0.100.207"
+	bench.pass(2)
+	receiver.ownField = func() []net.IP { return nil }
+	receiver.tidy()
+	bench.cameras["pi"].picture, bench.cameras["pi"].video = nil, false
+	light := bench.pass(10)
+	assert.Equal(t, []string{"gone"}, codes(light))
+	assert.Equal(t, "Camera pi cannot be reached", light.Problems[0].Short)
+	assert.Contains(t, light.Problems[0].Text, "In FMS mode")
+	assert.Equal(t, cutOff, receiver.status().Cameras[1].Problem)
+
+	// This computer's own, and those of a network at home, are not reached over the field's.
+	bench.cameras["own"].picture, bench.cameras["own"].video = nil, false
+	light = bench.pass(10)
+	assert.Equal(t, "No camera sends pictures.", light.Problems[0].Text)
+	receiver.feeds["own"].From = "10.0.100.5"
+	assert.Equal(t, cutOff, bench.pass(1).Problems[0].Text)
+	assert.False(t, receiver.isCutOff("192.168.1.30"))
+
+	// It is known after a restart as well.
+	receiver.saveKnown()
+	again, err := NewReceiver(receiver.folder)
+	assert.Nil(t, err)
+	assert.Equal(t, "10.0.100.207", again.feeds["pi"].From)
+
+	receiver.ownField = func() []net.IP { return []net.IP{net.IPv4(10, 0, 100, 20)} }
+	receiver.tidy()
+	assert.NotContains(t, receiver.status().Cameras[1].Problem, "FMS mode")
 }

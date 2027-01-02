@@ -558,6 +558,9 @@ func (s *server) profilePostHandler(w http.ResponseWriter, r *http.Request) {
 	updated.Share = s.profile.ShareSettings()
 	updated.RobotLogin = s.profile.RobotLoginSettings()
 	updated.Access = s.profile.AccessSettings()
+	if updated.DevicesWifi == nil {
+		updated.DevicesWifi = s.profile.DevicesWifi
+	}
 	for name, value := range request.Secrets {
 		switch name {
 		case "radioPassword":
@@ -575,6 +578,11 @@ func (s *server) profilePostHandler(w http.ResponseWriter, r *http.Request) {
 	if updated.Switch.Driver == "hp1700" && s.profile.Switch.Driver != "hp1700" {
 		// Choosing the 1700 moves the field network to VLAN 1, where its own address is.
 		updated.UseHP1700()
+	}
+	if s.profile.Switch.Driver == "hp1700" && updated.Switch.Driver != "hp1700" &&
+		updated.Switch.Model == s.profile.Switch.Model {
+		// The 1700's name does not go with another switch. Identify fills in the new one's.
+		updated.Switch.Model = ""
 	}
 	if err := updated.ValidateEdit(); err != nil {
 		writeError(w, http.StatusUnprocessableEntity, err.Error())

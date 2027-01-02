@@ -5,7 +5,7 @@ Tells the FMS that a gate of the field is closed, so that no match starts while 
 ## Look out for
 
 - Use a contact that is closed while the gate is closed. Then a broken wire reads as an open gate.
-- Choose the automation "Gate closed" on the FMS's Automation page.
+- Choose the automation "Field gate must be closed" on the FMS's Automation page.
 - It keeps people from starting too early. It does not replace looking.
 - Printed case: node_base. See [the cases](../cases/README.md).
 

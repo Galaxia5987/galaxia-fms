@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"testing"
+	"time"
 )
 
 var templateAnswers = map[string]string{
@@ -42,6 +43,9 @@ func TestTemplates(t *testing.T) {
 			}.Run()
 			require.Nil(t, err)
 			assert.Empty(t, result.Problems)
+			if template.ID != "back-to-start" { // Its switch is pressed only for a moment here.
+				assert.NotContains(t, result.text(), "the longest it may")
+			}
 
 			for _, field := range template.Fields {
 				if !field.Optional && field.Default == "" {
@@ -81,4 +85,47 @@ func TestAddTemplate(t *testing.T) {
 		_, err = add("back-to-start", wrong)
 		assert.NotNil(t, err, "%v", wrong)
 	}
+}
+
+// The ready-made automations move a part for the seconds asked for, and end as done.
+func TestTemplatesMoveForTheirSeconds(t *testing.T) {
+	h := newHarness(t)
+	for _, id := range []string{"move-at-moment", "button-moves"} {
+		answers := map[string]string{"output": "box/motor", "button": "box/button", "event": "match.start"}
+		h.load("automations: []")
+		_, _, err := h.engine.AddTemplate(h.game, model.DefaultFieldProfile, id, answers)
+		require.Nil(t, err)
+		h.tick()
+		require.Nil(t, h.box.SetInput("button", 1.0))
+		h.tick("match.start")
+		require.True(t, h.on("motor"), id)
+		for range 100 {
+			h.tick()
+		}
+		assert.False(t, h.on("motor"), id)
+		assert.Equal(t, LogDone, h.engine.Log(1)[0].Kind, "%s: %s", id, h.engine.Log(1)[0].Text)
+		require.Nil(t, h.box.SetInput("button", 0.0))
+	}
+}
+
+// A part that its board turned off early, because the FMS was held up, did not do what its step says.
+func TestHeldUpBeforeTheLongestTime(t *testing.T) {
+	h := newHarness(t)
+	h.load(`
+automations:
+  - id: gate
+    when: { event: match.start }
+    steps: [{ output: box/motor, level: "1", for: 3 }, { output: box/lamp, level: "1", for: 1 }]
+moving_parts: [{ output: box/motor, max_on: 3 }]
+`)
+	h.tick("match.start")
+	for range 30 {
+		h.tick()
+	}
+	require.True(t, h.on("motor"))
+	h.now = h.now.Add(2 * time.Second)
+	h.tick()
+	assert.False(t, h.on("motor"))
+	assert.False(t, h.on("lamp"))
+	assert.Equal(t, LogFailed, h.engine.Log(1)[0].Kind)
 }

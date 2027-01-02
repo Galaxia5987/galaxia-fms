@@ -163,7 +163,7 @@ everything and says what to do.
 
 Every match, every practice run and **every other time the robot is enabled** is recorded on the driver station computer, and in normal mode
 also the field app's practice timer. In FMS mode the films may be from that computer's own cameras only
-([why](cameras/choosing-and-placing.md#cameras-and-fms-mode)). Without a camera there is still a recording, with the robot's data only. Tell the people at the
+([why, and what to do](cameras/choosing-and-placing.md#cameras-and-fms-mode)). Without a camera there is still a recording, with the robot's data only. Tell the people at the
 field that they are recorded.
 
 A film of an enable begins 3 seconds before it and ends 5 seconds after the robot is disabled. A new enable within those 5 seconds,

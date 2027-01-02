@@ -40,8 +40,11 @@ type Profile struct {
 	Switch     SwitchSettings     `yaml:"switch" json:"switch"`
 	Adapter    string             `yaml:"network_adapter" json:"networkAdapter"`
 	// The Wi-Fi access point field devices join, on the switch's "devices" port; a name for the Health tab.
-	DevicesAccessPoint string                 `yaml:"devices_access_point,omitempty" json:"devicesAccessPoint"`
-	Modes              map[string]*ModeConfig `yaml:"modes" json:"modes"`
+	DevicesAccessPoint string `yaml:"devices_access_point,omitempty" json:"devicesAccessPoint"`
+	// That Wi-Fi's own name and password, as the app shows them to whoever joins it. Nil only in a profile saved
+	// before they could be set; Validate fills that in.
+	DevicesWifi *WifiSettings          `yaml:"devices_wifi,omitempty" json:"devicesWifi"`
+	Modes       map[string]*ModeConfig `yaml:"modes" json:"modes"`
 	// Who may do what from each switch port and device, set on the Network tab. See network.go.
 	Network NetworkSettings `yaml:"network,omitempty" json:"network"`
 	// The field's way to the internet, through the field devices' Wi-Fi router. See internet.go.
@@ -78,6 +81,20 @@ type FmsSettings struct {
 type RadioSettings struct {
 	Model    string `yaml:"model" json:"model"`
 	Password string `yaml:"password,omitempty" json:"-"`
+}
+
+// WifiSettings is a Wi-Fi network as people join it. The app only shows it: the router is set on its own page.
+type WifiSettings struct {
+	Name     string `yaml:"name" json:"name"`
+	Password string `yaml:"password,omitempty" json:"-"`
+}
+
+// wifiText is the field devices' Wi-Fi in a sentence.
+func (profile *Profile) wifiText() string {
+	if profile.DevicesWifi == nil || profile.DevicesWifi.Name == "" {
+		return "the field devices' Wi-Fi"
+	}
+	return "the " + profile.DevicesWifi.Name + " Wi-Fi"
 }
 
 // RobotRadioSettings is the team's robot radio (a VH-109 in robot radio mode): its team number and Wi-Fi keys. They
@@ -196,10 +213,12 @@ type AddressMode struct {
 // The station roles, in the order the FMS numbers them.
 var StationRoles = []string{"red1", "red2", "red3", "blue1", "blue2", "blue3"}
 
-// DefaultProfile is David's field: a VH-109 that runs Vivid-Hosting's practice access point firmware in FMS mode
-// and the ordinary radio firmware in access point mode in normal mode, and an HP ProCurve switch. The FMS computer's
-// port and the switch's own address stay in VLAN 100 in both modes, so the app never cuts itself off: FMS mode puts
-// each station in its own VLAN, 10 to 60, tagged to the access point; normal mode puts every port in VLAN 100.
+// DefaultProfile is a field with a VH-109 that runs Vivid-Hosting's practice access point firmware in FMS mode and the
+// ordinary radio firmware in access point mode in normal mode, and an HP ProCurve switch. The FMS computer's port and
+// the switch's own address stay in the field's VLAN in both modes, so the app never cuts itself off: FMS mode puts each
+// station in its own VLAN, 10 to 60, tagged to the access point; normal mode puts every port in the field's VLAN. That
+// is 100 here, and 1 in every profile LoadProfile makes (see UseHP1700). The robot's team and the field devices' Wi-Fi
+// are left empty, for each field to fill in.
 func DefaultProfile() *Profile {
 	stationVlans := []int{10, 20, 30, 40, 50, 60}
 	// "devices" is for a 2.4 GHz access point that field devices (ESP32s, Raspberry Pis) join: it stays on the
@@ -225,13 +244,13 @@ func DefaultProfile() *Profile {
 		Fms: FmsSettings{
 			Exe: "galaxia-fms.exe", Url: "http://localhost:8080", DriverStationUrl: "http://10.0.100.5:8080",
 		},
-		Radio:      RadioSettings{Model: "VH-109"},
-		RobotRadio: RobotRadioSettings{TeamNumber: 5987},
+		Radio: RadioSettings{Model: "VH-109"},
 		Switch: SwitchSettings{
 			Model: "HP ProCurve", Driver: "manual", Address: "10.0.100.3", Protocol: "telnet", Ports: ports,
 		},
 		Adapter:            "Ethernet",
 		DevicesAccessPoint: "TP-Link Archer C54",
+		DevicesWifi:        &WifiSettings{},
 		Modes: map[string]*ModeConfig{
 			"fms": {
 				Title:       "FMS mode",
@@ -262,7 +281,7 @@ func DefaultProfile() *Profile {
 				Order:       3,
 				Radio: RadioMode{
 					Address: "192.168.69.1", VersionContains: "",
-					TeamAccessPoint: &TeamAccessPoint{TeamNumber: 5987},
+					TeamAccessPoint: &TeamAccessPoint{},
 				},
 				Switch:  SwitchMode{Ports: normalVlans},
 				Address: address,
@@ -277,7 +296,8 @@ func LoadProfile(path string) (*Profile, error) {
 	data, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		profile := DefaultProfile()
-		// David's switch is a ProCurve 1700-24.
+		// A ProCurve 1700-24 until another is chosen. The field network is VLAN 1 from here on, whichever switch
+		// that is: every port of a new switch is in it, and so is its address.
 		profile.UseHP1700()
 		profile.path = path
 		return profile, profile.Save()
@@ -295,7 +315,8 @@ func LoadProfile(path string) (*Profile, error) {
 	}
 	added := profile.addDevicesPort()
 	// A profile that still names the switch as the defaults did was made before the app knew it is a 1700.
-	if profile.Switch.Model == oldDefaultSwitchModel {
+	// One whose owner has chosen the command line driver since stays as it is.
+	if profile.Switch.Model == oldDefaultSwitchModel && profile.Switch.Driver != "procurve" {
 		added = profile.UseHP1700() || added
 	}
 	added = profile.addDriverStationMode() || added
@@ -579,6 +600,10 @@ func (profile *Profile) Validate() error {
 		sort.Strings(problems)
 		return errors.New(strings.Join(problems, "; "))
 	}
+	if profile.DevicesWifi == nil {
+		// What the app told everybody to call it before this could be set.
+		profile.DevicesWifi = &WifiSettings{Name: "galaxia-devices", Password: "galaxia-field"}
+	}
 	profile.applyRobotRadio()
 	profile.ShareRadios()
 	return nil
@@ -614,7 +639,7 @@ func (profile *Profile) ValidateEdit() error {
 	}
 	for _, id := range profile.ModeIds() {
 		mode := profile.Modes[id]
-		if teamAp := mode.Radio.TeamAccessPoint; teamAp != nil && mode.RadioFrom == "" {
+		if teamAp := mode.Radio.TeamAccessPoint; teamAp != nil && mode.RadioFrom == "" && *teamAp != (TeamAccessPoint{}) {
 			// The radio would be asked for team 0's network, which no robot radio joins.
 			if teamAp.TeamNumber < 1 || teamAp.TeamNumber > 25599 {
 				problems = append(problems, fmt.Sprintf("mode %s: the radio's team number must be 1 to 25599, not %d",

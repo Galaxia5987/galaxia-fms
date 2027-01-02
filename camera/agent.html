@@ -271,7 +271,7 @@ function show() {
   $("code").hidden = state.waiting || state.receive;
   $("own-code").textContent = state.code;
   if (state.receive) {
-    target.append("To this computer. ", element("a", {href: "http://localhost:8791", textContent: "See all cameras"}));
+    target.append("To this computer" + (state.to || []).map((one) => " and " + one).join("") + ". ", element("a", {href: "http://localhost:8791", textContent: "See all cameras"}));
   } else if ((state.to || []).length) {
     target.textContent = "To " + state.to.join(" and ") + "." + there;
   } else if (state.receiver_at) {
@@ -311,7 +311,7 @@ function showNext() {
     if (!link && !(state.to || []).length && state.off_field) return {now: 1, look: "bad", title: "Connect this computer to the field's network",
       text: state.off_field};
     if (!link) return state.receiver_at || (state.to || []).length ?
-      {now: 1, look: "bad", title: "The driver station PC does not answer", text: "Is it on, and on the field's network? The cameras start to send by themselves as soon as it answers."} :
+      {now: 1, look: "bad", title: "The driver station PC does not answer", text: "Is it on, and on the field's network? In FMS mode it is on its team's network, where no pictures from here reach it. The cameras start to send by themselves as soon as it answers."} :
       {now: 1, title: "Looking for the driver station PC", text: "Turn it on and run start-receiver.bat there once. If it runs already, look whether its camera setup page asks to let the cameras in."};
     if (state.waiting) return {now: 2, title: "Let this computer in", code: true,
       text: "On the driver station PC, the cameras page asks about this computer. If it shows this same code there, press Let it in:"};

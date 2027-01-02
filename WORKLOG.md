@@ -5101,3 +5101,46 @@ Asked for by David, with the merge of the watch page (PR 295). 1.6.1 plus that p
 "an update to the DS app" and not another app, so Galaxia Driver Station has a button **Watch page** that opens its settings in a window,
 as it does the recordings. The page itself stays in the camera program, so the driver station computer needs both setup programs.
 The documentation site (PR 276) came to main in between and changes no program but the handbook page's links.
+
+## 2027-01-02: The 15 faults found while writing the documentation
+
+Writing the documentation site turned up 15 faults in the programs (the list was kept in the project's files). David said yes to fixing
+them, with one thread for each fault and a lead. Each fix was proved on main first, fixed, reviewed against the code, and joined here.
+No release and no new build of the phone app came with it. Pull requests 296 to 309 and 311.
+
+**In a match or a practice**
+- **Ball Count and the other examples** (307): a ball that a scorer enters in the pause after autonomous now counts for autonomous. It
+  earned nothing. Also in rebuilt-style (the default game), orbital-rush and the game that **New game** starts from. The game check now
+  warns of an element that has the same gap; a warning does not stop Save.
+- **Clock after a practice of one part** (304): loading a match takes that part's time off every screen. Match play, the audience, the
+  alliance stations and the field monitor kept it.
+- **Team E-stop screen** (302): a notice pushes the buttons down and never lies over them; with the driver stations in control both
+  buttons are grey. What the buttons send is unchanged.
+- **Automation with a moving part** (306): an automation whose part may move exactly as long as its step no longer stops itself. The
+  limit is unchanged: same length, same moment, the part stays still after it.
+- **Event stream** (301): after a restart of the FMS a client with an old, higher number gets `stream.gap` and the events since the
+  start. The stream stayed silent; polling had the same fault.
+- **Cameras in FMS mode** (309): the driver station computer is on its team's network then, and no camera of another computer reaches
+  it. That is not changed: nothing crosses into a team's network. The pages now say the true reason, and the guide gives two ways
+  (the field computer collects too, or a computer of its own).
+- **Practice in the phone app** (300): a driver or programmer can run practice. Phones get it with the next build of the app.
+
+**Setting up**
+- **Galaxia Field** (308): a new field has no team 5987 and no example Wi-Fi; the devices' Wi-Fi's name and password are typed on Setup
+  and shown with the list of screens; Setup names the field's VLAN. An existing field keeps what it has.
+- **Ready-made devices** (298, 299): three kits named an automation or a job that does not exist (gate switch, touch sensors, stack
+  light); a kit with an LED strip gets its own 5 V supply and a fuse in drawing and parts list (goal counter, team light).
+- **Pages** (297, 303, 305): line numbers of the game editor scroll with the text; "Set up step by step" says who really plays the
+  rehearsal; three sentences name the buttons of Settings as they are called.
+- **Cameras' zip** (296): links in its guides that led out of the zip go to the documentation site. Its missing pictures were fixed in 1.6.2.
+
+**Driver station app**
+- **The strip at the edge of the screen** (311): a test on Windows failed now and then, and the test was right. While Windows takes the
+  strip's line out of the work area it sometimes puts the window back where it was, and the strip stayed there. `Dock` now looks for a
+  quarter of a second and moves it again. Seen on GitHub's Windows computer only, 2 of 28 rounds; nobody reported it from a real one.
+
+**Checked:** each thread's own tests with and without its fix; the whole Go suite, the pages' tests, the game check and the
+documentation build on this joined branch.
+**Not tried:** the real field, real boards, motors, LED strips, switch or radio, a real tablet or phone.
+**Left open:** an event stream whose new count
+has already passed the old number gives no notice of a restart; match timer and sign stay on a USB charger at a counted 1.3 A.

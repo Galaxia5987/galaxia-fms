@@ -108,6 +108,7 @@ func newAccessField(t *testing.T) (*accessField, *Controller, *LoginAccess) {
 	secrets.Base = t.TempDir()
 	t.Cleanup(func() { secrets.Base = base })
 	profile := DefaultProfile()
+	profile.RobotRadio.TeamNumber = SimulatedTeam
 	profile.SetPath(filepath.Join(t.TempDir(), "galaxia-field.yaml"))
 	profile.Internet = InternetSettings{Router: "10.0.100.9", Wifi: true}
 	profile.Fms.Token = "the field app's"

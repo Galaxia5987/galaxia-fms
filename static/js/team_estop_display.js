@@ -45,24 +45,27 @@ var isAStopReleasable = function () {
 // Updates the stop buttons from the match state and the latched stops. The E-stop can be used while a match is
 // starting or running. The A-stop can be used before the match and during the autonomous phases; one made before the
 // match can be released by tapping the button again until the match starts. Both are disabled while the display is
-// disconnected or not logged in.
+// disconnected or not logged in, and while the driver stations are in control.
 var updateStopButtons = function () {
   // With the driver stations in control the FMS turns them away, so its stops would reach no robot.
   var usable = connected && stationValid && authorized && !driverStationsInControl;
+  // For the same reason a latched stop is not shown then: "E-STOPPED" would say that a robot is stopped which is not.
+  var showEStopped = eStopped && !driverStationsInControl;
+  var showAStopped = aStopped && !driverStationsInControl;
   var eStopAvailable = matchState === "COUNTDOWN" || matchState === "IN_MATCH";
   $("#eStopButton")
     .prop("disabled", !usable || eStopped || !eStopAvailable)
-    .attr("data-latched", eStopped)
+    .attr("data-latched", showEStopped)
     .attr("data-unavailable", !eStopped && !eStopAvailable)
-    .text(eStopped ? "E-STOPPED" : "E-STOP");
+    .text(showEStopped ? "E-STOPPED" : "E-STOP");
 
   var aStopAvailable = beforeMatchStates.includes(matchState) || matchState === "COUNTDOWN" || inAutoPhase();
   var aStopReleasable = isAStopReleasable();
   $("#aStopButton")
     .prop("disabled", !usable || (aStopped ? !aStopReleasable : !aStopAvailable))
-    .attr("data-latched", aStopped)
+    .attr("data-latched", showAStopped)
     .attr("data-unavailable", !aStopped && !aStopAvailable)
-    .html(aStopped ? "A-STOPPED" + (aStopReleasable ? "<small>Tap to release</small>" : "") : "A-STOP");
+    .html(showAStopped ? "A-STOPPED" + (aStopReleasable ? "<small>Tap to release</small>" : "") : "A-STOP");
 };
 
 // Works out whether the display is connected: the websocket must be open and an arenaStatus must have arrived
@@ -74,16 +77,16 @@ var updateConnection = function () {
   }
   connected = nowConnected;
   $("body").attr("data-connected", connected);
-  $("#disconnectedBanner").toggle(!connected);
-  updateLoginBanner();
+  updateBanners();
   updateStopButtons();
 };
 
-// Shows a banner whenever the display is not logged in, so that it is obvious before anyone presses a button that the
-// buttons will not work. The disconnected banner takes its place while disconnected, since the login cannot be checked
-// then.
-var updateLoginBanner = function () {
-  $("#loginRequired").toggle(connected && !authorized);
+// Shows why the buttons do not work, so that it is obvious before anyone presses one. Only one reason is shown at a
+// time: nothing else is known while disconnected, and a login would not help while the driver stations are in control.
+var updateBanners = function () {
+  $("#disconnectedBanner").toggle(!connected);
+  $("#dsInControlBanner").toggle(connected && driverStationsInControl);
+  $("#loginRequired").toggle(connected && !driverStationsInControl && !authorized);
 };
 
 // Handles a websocket message telling the display whether it may stop robots, sent when it connects and whenever that
@@ -91,7 +94,7 @@ var updateLoginBanner = function () {
 var handleAuthorization = function (data) {
   authorized = data.Authorized;
   $("body").attr("data-authorized", authorized);
-  updateLoginBanner();
+  updateBanners();
   updateStopButtons();
 };
 
@@ -129,7 +132,8 @@ var handleArenaStatus = function (data) {
   lastArenaStatusTime = Date.now();
   if (!!data.DriverStationsInControl !== driverStationsInControl) {
     driverStationsInControl = !!data.DriverStationsInControl;
-    $("#dsInControlBanner").toggle(driverStationsInControl);
+    $("body").attr("data-ds-in-control", driverStationsInControl);
+    updateBanners();
     updateStopButtons();
   }
   if (stationStatus) {
@@ -165,7 +169,7 @@ $(function () {
   authorized = $("body").attr("data-authorized") === "true";
   $("body").attr("data-alliance", station.charAt(0)).attr("data-connected", connected);
   $("#stationName").text(station);
-  $("#disconnectedBanner").show();
+  updateBanners();
   updateStopButtons();
 
   // The E-stop is never debounced; every tap is sent straight away.

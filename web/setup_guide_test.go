@@ -126,3 +126,40 @@ func TestSetupGuideLeavingStepsOut(t *testing.T) {
 	next(map[string]any{"hidden": true})
 	assert.False(t, offered())
 }
+
+func TestSetupGuideSaysWhoPlaysTheRehearsal(t *testing.T) {
+	web := setupTestWeb(t)
+	addTestUsers(t, web, false)
+	cookies := map[model.Role]map[string]string{}
+	for _, role := range []model.Role{model.RoleAdmin, model.RoleMentor, model.RoleTechnician, model.RoleOperator} {
+		cookies[role] = loginAs(t, web, personOf(role), "password-of-person")
+	}
+	guide := func(role model.Role) (int, string) {
+		recorder := web.request("GET", "/setup/guide", "", cookies[role])
+		return recorder.Code, recorder.Body.String()
+	}
+	for _, role := range []model.Role{model.RoleAdmin, model.RoleMentor} {
+		code, body := guide(role)
+		assert.Equal(t, 200, code, role)
+		assert.Contains(t, body, `id="rehearse"`, role)
+	}
+
+	// Who may not play it reads who does, and where: an operator cannot open the guide, only Field control.
+	code, body := guide(model.RoleTechnician)
+	assert.Equal(t, 200, code)
+	assert.NotContains(t, body, `id="rehearse"`)
+	assert.Contains(t, body, "An admin or mentor of the field does this here.")
+	assert.Contains(t, body, `<a href="/field_control" data-guide="rehearsal">`)
+	code, _ = guide(model.RoleOperator)
+	assert.Equal(t, 403, code)
+	assert.Equal(t, 200, web.request("GET", "/field_control", "", cookies[model.RoleOperator]).Code)
+	json := func(role model.Role) map[string]string {
+		return map[string]string{"Cookie": cookies[role]["Cookie"], "Content-Type": "application/json"}
+	}
+	rehearse := func(role model.Role) int {
+		return web.request("POST", "/setup/automation/rehearsal", "{}", json(role)).Code
+	}
+	assert.Equal(t, 403, rehearse(model.RoleTechnician))
+	assert.Equal(t, 200, rehearse(model.RoleOperator))
+	assert.True(t, web.arena.Rehearsing())
+}

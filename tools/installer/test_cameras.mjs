@@ -67,7 +67,11 @@ async function open(setup) {
     return browser.contexts()[0]?.pages().length > 0;
   });
   const page = browser.contexts()[0].pages()[0];
-  await page.waitForFunction(() => document.getElementById("title").textContent !== "Galaxia cameras");
+  // The window's first page can still be empty at this moment, without a title to read.
+  await page.waitForFunction(() => {
+    const title = document.getElementById("title");
+    return title !== null && title.textContent !== "Galaxia cameras";
+  });
   const leave = async () => {
     const ended = new Promise((resolve) => child.on("exit", resolve));
     await page.click("#close").catch(() => {}); // The window goes away with the page in it.
@@ -99,7 +103,9 @@ async function works(name, receives) {
   else await until(name + ": there is no cameras page", async () => !(await answers(camerasPage)), 30);
 }
 async function quit() {
-  await fetch(setupPage + "/do", { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"quit": true}' });
+  // The program may end before it has answered: that it has ended is what the next line looks at.
+  await fetch(setupPage + "/do", { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"quit": true}' })
+    .catch(() => {});
   await until("it has ended", async () => !(await answers(setupPage)) && !commandLines().trim(), 40);
 }
 

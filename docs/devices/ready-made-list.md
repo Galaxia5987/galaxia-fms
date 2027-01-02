@@ -21,8 +21,8 @@ boards, power and wiring.
 > one. Anything that moves needs a cover, and a fuse or plug that you pull before you reach in.
 
 > [!IMPORTANT]
-> Some drawings feed a short LED strip from the 5 V pin of an ESP32 DevKit, behind its USB charger, such as the Goal counter.
-> Give a strip its own 5 V supply instead, with its ground joined to the board's.
+> An LED strip has its own 5 V supply and a fuse, which feed the board too. Before you plug a USB cable into an ESP32 DevKit, take
+> the wire off its 5V pin.
 
 Each drawing is for the board that suits the device best. The link under it has the full parts list with notes, and the
 drawing for the other board if there is one.
@@ -83,7 +83,7 @@ Tells the FMS that a gate of the field is closed, so that no match starts while 
 Look out for:
 
 - Use a contact that is closed while the gate is closed. Then a broken wire reads as an open gate.
-- Choose the automation "Gate closed" on the FMS's Automation page.
+- Choose the automation "Field gate must be closed" on the FMS's Automation page.
 - It keeps people from starting too early. It does not replace looking.
 
 [Full parts list and every drawing](https://github.com/Galaxia5987/galaxia-fms/blob/main/field-devices/kits/devices/gate-switch.md)
@@ -253,13 +253,14 @@ A strip or ring of LEDs at a driver station that shows the team's state, like th
 - **It has:** Team light
 - **Board:** ESP32 DevKit (Wi-Fi) or WT32-ETH01 (network cable)
 - **For:** a driver station
-- **Parts:** ESP32 DevKit board (ESP32-WROOM-32); USB cable that carries data; USB charger, 5 V 2 A; WS2812B LED strip, 5 V, 60 LEDs a metre; 74AHCT125 level shifter; 330 ohm resistor; 1000 uF capacitor, 10 V or more
+- **Parts:** ESP32 DevKit board (ESP32-WROOM-32); USB cable that carries data; 5 V supply, 2 A; Fuse holder with a 2 A fuse; WS2812B LED strip, 5 V, 60 LEDs a metre; 74AHCT125 level shifter; 330 ohm resistor; 1000 uF capacitor, 10 V or more
 - **Without the FMS:** Two amber LEDs blink slowly, so that a dark strip means no power.
 
 Look out for:
 
 - Choose what it shows on the FMS's Lighting page.
 - Set the number of LEDs before you load the board. It also sets how big the supply has to be.
+- The 5 V supply feeds the strip and the board. Take the wire off an ESP32 DevKit's 5V pin before you plug in USB.
 
 [Full parts list and every drawing](https://github.com/Galaxia5987/galaxia-fms/blob/main/field-devices/kits/devices/team-light.md)
 
@@ -294,7 +295,7 @@ Counts every game piece that breaks a light beam. The board does the counting, s
 - **It has:** Goal, Second goal (optional), Goal light (optional)
 - **Board:** ESP32 DevKit (Wi-Fi) or WT32-ETH01 (network cable)
 - **For:** one alliance's side
-- **Parts:** ESP32 DevKit board (ESP32-WROOM-32); USB cable that carries data; USB charger, 5 V 2 A; 2 × Infrared break-beam pair, 5 mm LEDs (Adafruit 2168 or alike); WS2812B LED strip, 5 V, 60 LEDs a metre; 74AHCT125 level shifter; 330 ohm resistor; 1000 uF capacitor, 10 V or more
+- **Parts:** ESP32 DevKit board (ESP32-WROOM-32); USB cable that carries data; 5 V supply, 2 A; Fuse holder with a 2 A fuse; 2 × Infrared break-beam pair, 5 mm LEDs (Adafruit 2168 or alike); WS2812B LED strip, 5 V, 60 LEDs a metre; 74AHCT125 level shifter; 330 ohm resistor; 1000 uF capacitor, 10 V or more
 - **Without the FMS:** It goes on counting. What it counted while the FMS was gone is added when it comes back, unless the board itself restarted.
 
 Look out for:
@@ -303,6 +304,7 @@ Look out for:
 - Aim the sender and the receiver at each other until the number stands still, then tighten the screws.
 - Keep sun and stage lights off the receiver.
 - Drop 20 pieces before each event day and compare the number.
+- With the light, a 5 V supply feeds the strip and the board. Take the wire off an ESP32 DevKit's 5V pin before you plug in USB.
 
 [Full parts list and every drawing](https://github.com/Galaxia5987/galaxia-fms/blob/main/field-devices/kits/devices/goal-counter.md)
 
@@ -360,7 +362,7 @@ Up to four switches that mark something as done, such as a lever pulled or a doo
 Look out for:
 
 - Anything that closes a contact works: a limit switch, a magnet contact, a pressure mat.
-- For climbing or parking time, give a switch the job "Time while held".
+- For climbing or parking time, give a switch the job "Measure how long".
 
 [Full parts list and every drawing](https://github.com/Galaxia5987/galaxia-fms/blob/main/field-devices/kits/devices/touch-sensors.md)
 

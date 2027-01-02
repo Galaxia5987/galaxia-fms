@@ -65,7 +65,7 @@ once, and then links in both modes, if the field uses the same key.
 
 1. On the **Radio** tab type the **Team number** and the **6 GHz key (field Wi-Fi)**: 8 to 16 letters and digits. **Make one** makes a key. Press **Save**.
 
-    A new installation shows an example team number. Change it to yours.
+    Up to version 1.6.2 a new installation shows an example team number, 5987. Change it to yours.
 
 2. Put the field in FMS mode. In normal mode the field radio has the same address as the robot radio, and they get in each other's way.
 3. Cable the robot radio's **DS** or **RIO** port into a spare port of the field network, not a driver station's port. Power it: switch on the robot, or use its adapter.

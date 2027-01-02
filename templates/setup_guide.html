@@ -218,7 +218,10 @@ something changed, and setup_guide_bar.js brings people back here from the pages
         {{if eq $step.State "done"}}Its result is still on Match play: discard it there before the first real match.
         {{else}}Everybody has to be off the field. The step is done when the match has run to its end.{{end}}
       </p>
-      {{else}}<p class="mb-0">An admin or operator of the field does this.</p>{{end}}
+      {{else}}
+      <p class="mb-0">An admin or mentor of the field does this here. An operator, who cannot open this page, does it on
+        <a href="/field_control" data-guide="rehearsal">Field control</a>, with "Rehearse without robots".</p>
+      {{end}}
     {{end}}
     </div>
   </details>

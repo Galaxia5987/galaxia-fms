@@ -310,6 +310,57 @@ func TestApiEventStreamReportsGaps(t *testing.T) {
 	assert.Equal(t, uint64(8), event.Seq)
 }
 
+// After the FMS starts again its numbers begin at 1, while clients still ask with the last number of the run before.
+func TestApiEventStreamAfterRestart(t *testing.T) {
+	web := setupTestWeb(t)
+	web.arena.Bus = bus.New(100)
+	web.arena.Bus.Publish("other.started", nil)
+	web.arena.Bus.Publish("test.backlog", nil)
+	server, wsUrl := web.startTestServer()
+	defer server.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	request, _ := http.NewRequestWithContext(ctx, "GET", server.URL+"/api/v1/events/stream?types=test", nil)
+	request.Header.Set("Last-Event-ID", "999")
+	response, err := http.DefaultClient.Do(request)
+	if !assert.NoError(t, err) {
+		return
+	}
+	defer response.Body.Close()
+	conn, _, err := websocket.DefaultDialer.Dial(wsUrl+"/api/v1/events/ws?types=test&since=999", nil)
+	if !assert.NoError(t, err) {
+		return
+	}
+	defer conn.Close()
+	conn.SetReadDeadline(time.Now().Add(5 * time.Second))
+
+	// A notice first, then what happened since the start, then live events.
+	reader := bufio.NewReader(response.Body)
+	id, eventType, event := readSseEvent(t, reader)
+	assert.Equal(t, "stream.gap", eventType)
+	assert.Equal(t, "0", id, "a browser that connects again must not ask with the old number once more")
+	assert.Equal(t, map[string]any{"after": 999.0, "before": 2.0}, event.Data)
+	id, eventType, _ = readSseEvent(t, reader)
+	assert.Equal(t, "test.backlog", eventType)
+	assert.Equal(t, "2", id)
+	var fromSocket bus.Event
+	assert.NoError(t, conn.ReadJSON(&fromSocket))
+	assert.Equal(t, "stream.gap", fromSocket.Type)
+	assert.NoError(t, conn.ReadJSON(&fromSocket))
+	assert.Equal(t, "test.backlog", fromSocket.Type)
+
+	web.arena.Bus.Publish("test.live", nil)
+	_, eventType, _ = readSseEvent(t, reader)
+	assert.Equal(t, "test.live", eventType)
+	assert.NoError(t, conn.ReadJSON(&fromSocket))
+	assert.Equal(t, "test.live", fromSocket.Type)
+
+	polled := decodeJson(t, web.getHttpResponse("/api/v1/events?since=999&types=test"))
+	assert.Equal(t, false, polled["complete"])
+	assert.Len(t, polled["events"], 2)
+	assert.Equal(t, 3.0, polled["lastSeq"])
+}
+
 func TestApiEventSocket(t *testing.T) {
 	web := setupTestWeb(t)
 	server, wsUrl := web.startTestServer()

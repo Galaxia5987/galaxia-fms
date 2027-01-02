@@ -655,6 +655,29 @@ func TestMatchPlayWebsocketLoadMatch(t *testing.T) {
 	assert.Contains(t, readWebsocketError(t, ws), "invalid match ID 254")
 }
 
+// A part of a match that was practised must not leave its time on the clock of the match that is loaded after it.
+func TestMatchPlayClockAfterPracticeOfOnePart(t *testing.T) {
+	web := setupTestWeb(t)
+	require.Nil(t, web.arena.Database.CreateTeam(&model.Team{Id: 254}))
+	part := field.PracticeDriving
+	require.Nil(t, web.arena.SetUpPractice(field.PracticeSetup{Teams: map[string]int{"R1": 254}, Part: &part}))
+
+	server, wsUrl := web.startTestServer()
+	defer server.Close()
+	conn, _, err := gorillawebsocket.DefaultDialer.Dial(wsUrl+"/match_play/websocket", nil)
+	require.Nil(t, err)
+	defer conn.Close()
+	ws := websocket.NewTestWebsocket(conn)
+	_, matchTime := getStatusMatchTime(t, readWebsocketMultiple(t, ws, 10))
+	require.NotNil(t, matchTime.RemainingSec, "the clock shows the part that is practised")
+
+	ws.Write("loadMatch", struct{ MatchId int }{0})
+	matchTime = field.MatchTimeMessage{}
+	require.Nil(t, mapstructure.Decode(readWebsocketUntil(t, ws, "matchTime"), &matchTime))
+	assert.Equal(t, field.PreMatch, matchTime.MatchState)
+	assert.Nil(t, matchTime.RemainingSec, "a whole match goes by the game's own clock")
+}
+
 func TestMatchPlayWebsocketShowAndClearResult(t *testing.T) {
 	web := setupTestWeb(t)
 

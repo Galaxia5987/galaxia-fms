@@ -17,7 +17,7 @@ import { leftToRight } from '@/lib/scoring';
 import { sentence } from '@/lib/words';
 import { useAsk } from '@/store/dialog';
 import { useFieldUse } from '@/store/field-use';
-import { useClient, useLive, useMay, useOnline } from '@/store/session';
+import { useClient, useLive, useMay, useMayPractise, useOnline } from '@/store/session';
 import { usePracticeClock } from '@/store/use-practice-clock';
 import { useRequest } from '@/store/use-request';
 import { t } from '@/strings';
@@ -51,7 +51,7 @@ export function Drive() {
 function Practice({ practice }: { practice: PracticeStateWithDrills }) {
   const client = useClient();
   const { online } = useOnline();
-  const mayRun = useMay('run_matches');
+  const mayRun = useMayPractise();
   const mayScore = useMay('score');
   const game = useLive('game');
   const time = useLive('matchTime');

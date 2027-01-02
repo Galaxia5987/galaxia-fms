@@ -92,6 +92,10 @@ func (profile *Profile) FromBackup(backup *ProfileBackup, whole bool) (*Profile,
 	copied := *profile
 	copied.Share, copied.Access = profile.ShareSettings(), profile.AccessSettings()
 	restored.keepComputer(&copied)
+	if restored.DevicesWifi == nil {
+		// A backup from before the app knew the Wi-Fi's name.
+		restored.DevicesWifi = profile.DevicesWifi
+	}
 	if restored.Key == "" {
 		// A backup without a field key does not open a field app that has one.
 		restored.Key = profile.Key

@@ -113,6 +113,8 @@ type partState struct {
 	// tripped keeps it still until nothing asks it to move any more: it moved for too long, or its device went away
 	// in the middle of a movement. Without it, the same command would start it again.
 	tripped string
+	// limitedFrom is when the movement began that reached its longest time, while that is why it is kept still.
+	limitedFrom time.Time
 	// waits says that it was asked to move at a moment when it could not, and what has passed since is no reason to
 	// start: it has to be asked anew. The start of a match counts as that, because a person starts it. waitsFor is
 	// the command a part that holds its place was given then, and waitsHand whether a person's button gave it.
@@ -438,6 +440,17 @@ func (m *Manager) MotionBlocked(ref ChannelRef) string {
 	return ""
 }
 
+// MovedInFull reports whether a moving part is kept still only because it reached its longest time, in a movement that
+// began at since or later and lasted for at least the given time: whoever asked for no more than that got all of it.
+func (m *Manager) MovedInFull(ref ChannelRef, since time.Time, length time.Duration) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	part, moving := m.movingPart(ref)
+	state := m.motion.state[ref]
+	return moving && state != nil && !state.limitedFrom.IsZero() && state.blocked == state.tripped &&
+		!state.limitedFrom.Before(since) && part.MaxOn >= length
+}
+
 // MovingParts returns every moving part, ordered by device and channel.
 func (m *Manager) MovingParts() []MovingPartStatus {
 	m.mu.Lock()
@@ -725,7 +738,7 @@ func (m *Manager) guard(
 	if !isOn(command) {
 		state.blocked = ""
 		if !asked(command) {
-			state.tripped = ""
+			state.tripped, state.limitedFrom = "", time.Time{}
 			state.stopWaiting()
 		}
 		if !state.onSince.IsZero() {
@@ -742,6 +755,9 @@ func (m *Manager) guard(
 	}
 	if blocked == "" && !state.onSince.IsZero() && now.Sub(state.onSince) >= part.MaxOn {
 		state.tripped = fmt.Sprintf("it moved for %s, the longest it may", inSeconds(part.MaxOn))
+		if now.Sub(state.sentAt) < MotionTTL { // Otherwise its device had turned it off before.
+			state.limitedFrom = state.onSince
+		}
 		m.emit("motion.limit", map[string]any{
 			"id": part.Device, "channel": part.ChannelRef.Channel, "name": part.Name, "reason": state.tripped,
 		})

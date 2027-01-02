@@ -89,10 +89,13 @@ When `more` is true, ask again from the last event you got: at most 1,000 come a
 - **The FMS remembers the last 5,000 events**, and none from before its start. If some you asked for are gone, the stream
   sends `stream.gap`, whose `data` has the `seq` `after` which and `before` which they are missing. When you ask without a
   stream, `complete` is false. Then load again what you show, such as `/api/v1/match`.
-- **After a restart of the FMS** `seq` starts from 1. A stream that is asked for with an older, higher `since` then stays
-  silent until the count has passed it. So after every break ask `/api/v1/health` first: if its `lastEvent` is lower than
-  yours, the FMS has started again. Load what you show, and connect with `since=0`. A browser's `EventSource` connects again by
-  itself with the old number, so close it and make a new one.
+- **After a restart of the FMS** `seq` starts from 1. A stream that is asked for with an older, higher number sends
+  `stream.gap` first, with an `after` that is not lower than its `before`, and then every event since the start. When you ask
+  without a stream, `complete` is false, `lastSeq` is lower than your number, and you get the events since the start. Go on from
+  the new numbers. This is so since the version after 1.6.2; up to 1.6.2 the stream stays silent, so connect with `since=0`
+  when `lastEvent` of `/api/v1/health` is lower than your number.
+- **After a long break** the new count may have passed your old number already, and then nothing tells you of the restart. If
+  `uptimeSec` of `/api/v1/health` is shorter than your break, load again what you show.
 
 ## Every event
 

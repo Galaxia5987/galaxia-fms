@@ -83,6 +83,9 @@ var simulatedThings = []struct {
 	{15, "2c:cf:67:00:00:43", "10.0.100.43"},
 }
 
+// SimulatedTeam is the pretend field's own team, whose robot it pretends.
+const SimulatedTeam = 5987
+
 func NewSimulatedHardware(profile *Profile, startMode string) *SimulatedHardware {
 	sim := &SimulatedHardware{
 		Profile: profile, Speed: 1, radioMode: startMode, switchMode: startMode, started: time.Now(),

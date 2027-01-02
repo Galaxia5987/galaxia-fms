@@ -35,7 +35,8 @@ galaxia-fms game test games/my-game
 galaxia-fms game score games/my-game state.yaml
 ```
 
-- `validate` checks the file and prints each problem with its line number.
+- `validate` checks the file and prints each problem with its line number. A `warning` does not stop the game: it
+    still ends with `ok`.
 - `test` runs the worked examples in `games/<id>/tests.yaml` ([format below](#worked-examples)).
 - `score` prints the breakdown, score and ranking points for one raw state. Add `-json` for everything.
 - `game schema` prints the JSON Schema, for editors that validate YAML as you type.

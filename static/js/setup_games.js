@@ -36,6 +36,7 @@ const newGameTemplate = function (id) {
     "    type: counter",
     "    scope: alliance",
     "    points: { auto: 2, teleop: 1 }",
+    "    phases: [auto, teleop]",
     "",
     "ranking:",
     "  points:",

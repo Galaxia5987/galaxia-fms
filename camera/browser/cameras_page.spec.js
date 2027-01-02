@@ -349,7 +349,8 @@ test("the recording light says whether a film is being made, and never takes the
   await expect(says).toHaveText(new RegExp(`^Recording, ${ALL.length} cameras`), { timeout: 10_000 });
   await page.locator("#play").focus();
   await light.locator("button").click();
-  expect(await page.evaluate(() => document.activeElement.id)).toBe("play");
+  // The page lets go of the keyboard after any press with the mouse (viewer_bar.js), a moment later.
+  expect(await page.evaluate(() => document.activeElement.localName)).not.toBe("rec-light");
   await page.waitForTimeout(1600);  // The button waits so long after a press.
   await page.locator("#record").click();
   await expect(says).toHaveText(new RegExp(`^Saved: .*${ALL.length} cameras`), { timeout: 10_000 });

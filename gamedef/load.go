@@ -451,6 +451,7 @@ func (v *validator) validate() {
 				v.errorf(path+"/points", "put points on each option of an enum, or use {expr: ...} here")
 			}
 		}
+		v.warnOfLostEntries(path, element)
 	}
 
 	// Fouls and cards.
@@ -625,6 +626,47 @@ func (v *validator) checkPhaseKeys(path string, points *Points) {
 	for phase := range points.ByPhase {
 		if v.game.phaseByID[phase] == nil {
 			v.errorf(path, "there is no phase %q", phase)
+		}
+	}
+}
+
+// warnOfLostEntries warns of an element that a person can change in a pause for which its points by phase give
+// nothing. A scorer is often a moment behind, and what they enter for the phase that just ended would be lost. Without
+// the pause in the element's phases, the score_grace credits it to that phase.
+func (v *validator) warnOfLostEntries(path string, element *Element) {
+	if !element.EditableBy("scorer") && !element.EditableBy("referee") {
+		return // A sensor's input is credited to the phase that ended, whatever the element accepts.
+	}
+	check := func(pointsPath string, points *Points) bool {
+		if points == nil || points.ByPhase == nil {
+			return false
+		}
+		for _, pause := range v.game.Match.Phases {
+			if _, listed := points.ByPhase[pause.ID]; listed || pause.Robots != RobotsDisabled ||
+				!element.AcceptsPhase(pause.ID) {
+				continue
+			}
+			var others []string
+			for _, phase := range v.game.Match.Phases {
+				if phase.Robots != RobotsDisabled && element.AcceptsPhase(phase.ID) {
+					others = append(others, phase.ID)
+				}
+			}
+			v.add("warning", pointsPath, 0, 0, fmt.Sprintf(
+				"%q earns nothing for what a person enters in the phase %q; add phases: [%s] to the element, without the "+
+					"pause, so that it counts for the phase before", element.ID, pause.ID, strings.Join(others, ", "),
+			))
+			return true
+		}
+		return false
+	}
+	// One warning is enough for an element, as one line puts it right.
+	if check(path+"/points", element.Points) {
+		return
+	}
+	for i, option := range element.Options {
+		if check(fmt.Sprintf("%s/options/%d/points", path, i), option.Points) {
+			return
 		}
 	}
 }

@@ -76,10 +76,10 @@ func (config TeamAccessPoint) wpaKey24() string {
 	return nonEmpty(config.WpaKey24, config.WpaKey6)
 }
 
-// usesTeamAccessPoint says whether a mode makes the field radio an access point for the robot.
-func (profile *Profile) usesTeamAccessPoint() bool {
+// hasTeamAccessPoint says whether a mode makes the field radio an access point for a team already.
+func (profile *Profile) hasTeamAccessPoint() bool {
 	for _, mode := range profile.Modes {
-		if mode.Radio.TeamAccessPoint != nil && mode.RadioFrom == "" {
+		if teamAp := mode.Radio.TeamAccessPoint; teamAp != nil && teamAp.TeamNumber != 0 && mode.RadioFrom == "" {
 			return true
 		}
 	}
@@ -89,8 +89,9 @@ func (profile *Profile) usesTeamAccessPoint() bool {
 // validateRobotRadio checks the robot radio's settings as the radio would take them.
 func (profile *Profile) validateRobotRadio() []string {
 	problems := profile.RobotRadio.problems()
-	if profile.RobotRadio.TeamNumber == 0 && profile.usesTeamAccessPoint() {
-		// Normal mode's field radio would be an access point for no team.
+	if profile.RobotRadio.TeamNumber == 0 && (profile.hasTeamAccessPoint() || profile.RobotRadio.WpaKey6 != "") {
+		// A key for no team, or a team taken away again. A new field may leave both for later: a change to normal mode
+		// asks for them.
 		problems = append(problems, "enter the robot's team number on the Radio tab")
 	}
 	return problems

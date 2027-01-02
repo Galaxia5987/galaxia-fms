@@ -43,6 +43,8 @@ elements:
     scope: alliance
     points: { auto: 2, teleop: 1 }
     edit: [device, scorer]
+    # Not the pause: a ball that a scorer enters just after autonomous then counts as an autonomous ball.
+    phases: [auto, teleop]
     cycle: true
 
 fouls:
