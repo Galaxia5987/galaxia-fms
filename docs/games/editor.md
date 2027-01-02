@@ -16,7 +16,8 @@ uses accounts.
 1. Open **Setup → Games** and press the game in the list.
 2. Change the text under **Definition**. A moment after you stop typing, the badge beside the name says **Valid, not saved**
    or **Has errors**.
-3. Each error is listed under the text. Press it to jump to its line.
+3. Each error is listed under the text, in red. Press it to jump to its line. A yellow one is a warning: the game works and can
+   be saved, but something in it is probably not what you meant.
 4. Press **Save**. It works only when there is no error, so a broken game never replaces a working one. **Revert** brings
    back what was saved last.
 
@@ -80,4 +81,5 @@ A [backup](../backup.md) of the field contains the games you added or changed.
 | `found character that cannot start any token` | There is a tab in the file. YAML wants spaces |
 | `additional properties 'scop' not allowed` | A key is misspelled. [Every key](keys.md) |
 | `has no property "bals" (did you mean "balls"?)` | An expression reads a name that the game does not have |
+| A yellow `earns nothing for what a person enters in the phase "pause"` | Add the line `phases:` that the message names to that element. What a scorer enters just after autonomous then counts for autonomous |
 | The game is in the list on **Setup → Settings** but "(cannot be selected)" | Only games with two alliances of at most three robots can be chosen |

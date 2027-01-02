@@ -23,7 +23,7 @@ cases:
         stats: { match_points: 16 }
       blue: { score: 15, result: loss, rp: { win: 0 }, rp_total: 0 }
 
-  - name: Balls scored during the pause earn nothing
+  - name: Only balls counted for autonomous or teleop earn points
     state:
       red: { balls: { auto: 1, pause: 4, teleop: 1 } }
     expect:

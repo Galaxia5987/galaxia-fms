@@ -64,8 +64,8 @@ Save and choose the game. **Your drivers can already drive the real match times.
 ### 3. What can be scored
 
 - [ ] One element for each line of your list, with the points from the manual's table.
-- [ ] Give each element `phases`, the phases in which it can be scored. Without it, what a scorer presses in the pause after
-  autonomous is counted for the pause, and earns nothing there.
+- [ ] Give each element `phases`, the phases in which it can be scored. Leave the pauses out:
+  what a scorer presses in the pause after autonomous then counts for autonomous.
 - [ ] Put `edit: [device, scorer]` on everything a sensor could count one day.
 
 ### 4. Who wins

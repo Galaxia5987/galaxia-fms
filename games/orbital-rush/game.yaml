@@ -88,6 +88,7 @@ elements:
     type: enum
     scope: alliance
     edit: [scorer, referee]
+    phases: [launch, orbit, reentry]
     options:
       - { id: down, name: Down, points: 0 }
       - { id: partial, name: Partial, points: 4 }
