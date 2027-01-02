@@ -140,6 +140,10 @@ type Receiver struct {
 	notNow     map[string]bool // Those in asking that a person did not want.
 	challenges challenges
 
+	// ownField gives this computer's addresses on the field's network, and offField says that there was none a moment ago.
+	ownField func() []net.IP
+	offField bool
+
 	followAddress string
 	doglog        doglogPage
 
@@ -156,7 +160,8 @@ func (receiver *Receiver) ID() string { return receiver.id }
 func NewReceiver(folder string) (*Receiver, error) {
 	receiver := &Receiver{folder: folder, version: Version(), now: time.Now, feeds: map[string]*feed{},
 		computers: map[string]*computer{}, aims: map[string]*aimed{}, followAddress: DefaultFollowAddress,
-		trusted: map[string]trusted{}, asking: map[string]*asking{}, notNow: map[string]bool{}}
+		trusted: map[string]trusted{}, asking: map[string]*asking{}, notNow: map[string]bool{},
+		ownField: fieldAddresses}
 	if err := os.MkdirAll(filepath.Join(folder, "history"), 0o755); err != nil {
 		return nil, err
 	}
@@ -196,8 +201,10 @@ func (receiver *Receiver) Run(stop <-chan struct{}) {
 
 // tidy is called once a second.
 func (receiver *Receiver) tidy() {
+	offField := len(receiver.ownField()) == 0
 	receiver.mutex.Lock()
 	defer receiver.mutex.Unlock()
+	receiver.offField = offField
 	now := receiver.now()
 	for _, feed := range receiver.feeds {
 		feed.Kbps = (feed.Kbps*3 + feed.bytes*8/1000) / 4

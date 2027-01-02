@@ -401,7 +401,8 @@ func whyNotTaken(refused string) string {
 	case strings.Contains(refused, onlyFromTheField):
 		return "The driver station PC takes pictures only from the field's network. Connect this computer to it."
 	}
-	return "The driver station PC does not answer. Is it on, and on this network?"
+	return "The driver station PC does not answer. Is it on, and on this network? In FMS mode it is on its team's network, " +
+		"where no pictures from here reach it."
 }
 
 // Report is what a computer tells the receiver about itself and its cameras every few seconds.
