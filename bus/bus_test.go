@@ -106,4 +106,10 @@ func TestSinceReportsGaps(t *testing.T) {
 	events, complete = b.Since(6, nil)
 	assert.True(t, complete)
 	assert.Empty(t, events)
+	events, complete = b.Since(7, nil)
+	assert.False(t, complete, "number 7 is from before a restart")
+	assert.Len(t, events, 3)
+	events, complete = New(3).Since(7, nil)
+	assert.False(t, complete)
+	assert.Empty(t, events)
 }
