@@ -99,18 +99,28 @@ func (window *Window) Dock(place Rect, edge Edge) (func(), error) {
 	return remove, nil
 }
 
-// placeToStay places the window and looks that it stays there: the shell takes the place out of the work area a moment
-// after it was asked to, and Windows, which then goes through all windows, can put this one back where it was before.
+// placeToStay places the window and looks that it stays: the shell takes the place out of the work area a moment after it
+// was asked to, and Windows, which then goes through all windows, can put this one back where it was before. A window that
+// rests anywhere else is left there: scaling or a smallest size can keep it from filling its place exactly.
 func (window *Window) placeToStay(place Rect) bool {
+	before := window.Rect()
 	window.Place(place)
+	near := func(a, b int) bool { return max(a-b, b-a) <= 4 }
+	atCorner := near(before.X, place.X) && near(before.Y, place.Y)
+	if atCorner && near(before.Width, place.Width) && near(before.Height, place.Height) {
+		return true // It was there already, and back is no other place.
+	}
 	placed, end := time.Now(), time.Now().Add(time.Second)
 	for time.Since(placed) < 250*time.Millisecond {
 		time.Sleep(10 * time.Millisecond)
 		// A window that was closed meanwhile stays nowhere.
-		if open, _, _ := procIsWindow.Call(window.handle); open == 0 || time.Now().After(end) {
+		if open, _, _ := procIsWindow.Call(window.handle); open == 0 {
 			return false
 		}
-		if window.Rect() != place {
+		if time.Now().After(end) {
+			return atCorner // Right but for its size: it takes no other.
+		}
+		if window.Rect() == before {
 			window.Place(place)
 			placed = time.Now()
 		}
