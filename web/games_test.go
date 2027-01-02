@@ -97,7 +97,7 @@ func TestGamesApiValidate(t *testing.T) {
 	diagnostic := response["diagnostics"].([]any)[0].(map[string]any)
 	assert.Equal(t, "error", diagnostic["severity"])
 	assert.Contains(t, diagnostic["message"], `has no property "bals" (did you mean "balls"?)`)
-	assert.Equal(t, 53.0, diagnostic["line"])
+	assert.Equal(t, 55.0, diagnostic["line"])
 
 	recorder = web.requestWithBody("POST", "/api/v1/games/validate", strings.Repeat("x", maxGameRequestBytes+1))
 	assert.Equal(t, 413, recorder.Code)
