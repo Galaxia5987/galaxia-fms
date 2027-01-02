@@ -5106,7 +5106,7 @@ The documentation site (PR 276) came to main in between and changes no program b
 
 Writing the documentation site turned up 15 faults in the programs (the list was kept in the project's files). David said yes to fixing
 them, with one thread for each fault and a lead. Each fix was proved on main first, fixed, reviewed against the code, and joined here.
-No release and no new build of the phone app came with it. Pull requests 296 to 309.
+No release and no new build of the phone app came with it. Pull requests 296 to 309 and 311.
 
 **In a match or a practice**
 - **Ball Count and the other examples** (307): a ball that a scorer enters in the pause after autonomous now counts for autonomous. It
@@ -5134,8 +5134,13 @@ No release and no new build of the phone app came with it. Pull requests 296 to 
   rehearsal; three sentences name the buttons of Settings as they are called.
 - **Cameras' zip** (296): links in its guides that led out of the zip go to the documentation site. Its missing pictures were fixed in 1.6.2.
 
+**Driver station app**
+- **The strip at the edge of the screen** (311): a test on Windows failed now and then, and the test was right. While Windows takes the
+  strip's line out of the work area it sometimes puts the window back where it was, and the strip stayed there. `Dock` now looks for a
+  quarter of a second and moves it again. Seen on GitHub's Windows computer only, 2 of 28 rounds; nobody reported it from a real one.
+
 **Checked:** each thread's own tests with and without its fix; the whole Go suite, the pages' tests, the game check and the
 documentation build on this joined branch.
 **Not tried:** the real field, real boards, motors, LED strips, switch or radio, a real tablet or phone.
-**Left open:** the Windows test `TestDockReservesALineAndGivesItBack` (its cause is still looked for); an event stream whose new count
+**Left open:** an event stream whose new count
 has already passed the old number gives no notice of a restart; match timer and sign stay on a USB charger at a counted 1.3 A.
