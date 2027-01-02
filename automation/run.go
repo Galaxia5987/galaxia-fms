@@ -524,7 +524,10 @@ func (t *tick) stuck(r *run, held *borrow) string {
 		return held.err.Error()
 	}
 	if held.shown != nil && top(t.engine.borrows[held.ref]) == held {
-		if blocked := t.engine.devices.MotionBlocked(held.ref); blocked != "" {
+		// A longest time as long as the step ends the movement a moment before the step does. The part did what the step
+		// says, and stays still.
+		if blocked := t.engine.devices.MotionBlocked(held.ref); blocked != "" &&
+			!t.engine.devices.MovedInFull(held.ref, held.since, held.step.length) {
 			return fmt.Sprintf("%s may not move: %s", t.engine.words.Channel(held.step.def.Output), blocked)
 		}
 	}

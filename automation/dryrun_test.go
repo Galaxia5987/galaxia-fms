@@ -163,6 +163,49 @@ automations:
 	}
 }
 
+// A part whose longest time is as long as its step has done what the step says: the automation goes on.
+func TestLongestTimeAsLongAsTheStep(t *testing.T) {
+	config := `
+automations:
+  - id: gate
+    name: Gate
+    when: { event: phase.teleop.start }
+    steps:
+      - { output: box/motor, level: "1", for: 3 }
+      - { output: box/lamp, level: "1", for: 1 }
+moving_parts:
+  - { output: box/motor, max_on: 3 }
+`
+	result := dryRunOf(t, config)
+	assert.Equal(t, [][2]float64{{17, 20}}, result.on("motor"))
+	assert.Equal(t, [][2]float64{{20, 21}}, result.on("lamp"))
+	assert.NotContains(t, result.text(), "stopped")
+
+	// With a switch that never comes, the step says so, and goes on only if it was told to.
+	late := strings.Replace(config, "for: 3 }", "for: 3, until: \"inputs['box'].home == 1\" }", 1)
+	result = dryRunOf(t, late)
+	assert.Equal(t, [][2]float64{{17, 20}}, result.on("motor"))
+	assert.Empty(t, result.on("lamp"))
+	assert.Contains(t, result.text(), `"Gate" stopped: after 3 seconds this was still not true`)
+	result = dryRunOf(t, strings.Replace(late, "== 1\" }", "== 1\", late: go_on }", 1))
+	assert.Equal(t, [][2]float64{{20, 21}}, result.on("lamp"))
+
+	// The limit holds all the same: for a step that is longer, and for two steps without a break between them.
+	for _, steps := range []string{"for: 3.5 }", "for: 2 }\n      - { output: box/motor, level: \"1\", for: 2 }",
+		"for: 3 }\n      - { output: box/motor, level: \"1\", for: 3 }"} {
+		result = dryRunOf(t, strings.Replace(config, "for: 3 }", steps, 1))
+		assert.Equal(t, [][2]float64{{17, 20}}, result.on("motor"), steps)
+		assert.Empty(t, result.on("lamp"), steps)
+		assert.Contains(t, result.text(), "it moved for 3 seconds, the longest it may", steps)
+	}
+
+	// Nor does the automation go on after a stop or a lost device in the last moment.
+	for _, item := range []ScriptItem{{At: 20, Field: "stop"}, {At: 20, Offline: "box"}} {
+		result = dryRunOf(t, config, item)
+		assert.Empty(t, result.on("lamp"))
+	}
+}
+
 func TestStopsEndAutomations(t *testing.T) {
 	config := `
 automations:

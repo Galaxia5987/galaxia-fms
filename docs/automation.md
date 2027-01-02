@@ -86,9 +86,9 @@ Anything that can catch a hand is marked as a moving part: by its board (`"movin
     button.
 
 > [!TIP]
-> Set the longest time of a part a little above the time your automation moves it, under **Moving parts → Edit**. The ready-made
-> ones set both to the same number. The part then moves as it should, but **What happened** says that the automation
-> "stopped", and steps after that one do not run.
+> The longest time of a part, under **Moving parts → Edit**, may be as long as the step that moves it, as the ready-made
+> automations set it. A step that is longer stops at the longest time: **What happened** says so, and the steps after it do
+> not run. Up to version 1.6.2 that also happens when the two are the same: set the longest time a little higher there.
 
 ## When something breaks
 
