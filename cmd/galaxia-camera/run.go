@@ -455,6 +455,7 @@ func demo(ctx context.Context, arguments []string) error {
 	defer cancel()
 	working.Go(func() { agent.Run(ctx) })
 	// For this computer only, so that no firewall asks.
-	return receive(ctx, append([]string{"-address", "127.0.0.1", "-folder", *folder, "-port", strconv.Itoa(*port)},
+	return receive(ctx, append([]string{"-address", "127.0.0.1", "-folder", *folder, "-port", strconv.Itoa(*port),
+		"-visitors", filepath.Join(settings, "visitors.json")},
 		strings.Fields(*options)...))
 }

@@ -17,7 +17,7 @@ a field with a network of its own. **The Wi-Fi's password is your first lock, an
 1. Give the field's Wi-Fi a password of its own, and do not hang it on the wall.
 2. Make the first account and leave **Ask for a login to control the field** on ([how](index.md#logins-are-off-until-you-want-them)).
 3. Do not put the field computer straight on the internet or on the school's network. No port of it belongs in a router's port
-   forwarding.
+   forwarding. To show the field on another network there is the [watch page](../watch-page.md), on the driver station computer.
 4. Use no password here that you use anywhere else.
 5. Keep a stop within reach that needs no network ([below](#a-stop-through-the-network)).
 

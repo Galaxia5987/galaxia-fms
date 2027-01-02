@@ -42,8 +42,8 @@ type recordingsView struct {
 	List json.RawMessage `json:"list,omitempty"`
 }
 
-// recordingsWindow is the window, once it was opened.
-type recordingsWindow struct {
+// pageWindow is a window with a page of the camera program, once it was opened.
+type pageWindow struct {
 	mutex  sync.Mutex
 	window *desktop.Window
 }
@@ -91,21 +91,27 @@ func (a *app) openRecordings(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	a.recordings.mutex.Lock()
-	defer a.recordings.mutex.Unlock()
-	if window := a.recordings.window; window != nil {
-		if ready {
-			window.Show() // Where the person left it. This app's own page goes on to the library by itself.
-			return nil
-		}
-		window.Close() // Its page may be one of a program that ended, which cannot say so.
-		a.recordings.window = nil
-	}
 	address := fmt.Sprintf("http://localhost:%d/recordings.html", a.port)
 	if ready {
 		address = cameraProgram + libraryPath
 	}
-	window, err := desktop.Open(desktop.Options{Title: recordingsTitle, URL: address, Placed: true,
+	// This app's own page may be one of a program that ended, which cannot say so, so it is opened anew.
+	return a.recordings.open(recordingsTitle, address, place, ready)
+}
+
+// open shows the window. With keep, one that is open stays where the person left it, also within its pages.
+func (shown *pageWindow) open(title, address string, place dsctl.Rect, keep bool) error {
+	shown.mutex.Lock()
+	defer shown.mutex.Unlock()
+	if shown.window != nil {
+		if keep {
+			shown.window.Show()
+			return nil
+		}
+		shown.window.Close()
+		shown.window = nil
+	}
+	window, err := desktop.Open(desktop.Options{Title: title, URL: address, Placed: true,
 		X: place.X, Y: place.Y, Width: place.Width, Height: place.Height})
 	if err != nil {
 		return err
@@ -113,28 +119,28 @@ func (a *app) openRecordings(ctx context.Context) error {
 	if !window.Native() {
 		return nil // A browser's window can be handed on to one that was open: it cannot be found again.
 	}
-	if shown := dsctl.FindWindowByTitle(recordingsTitle); shown != nil {
-		shown.Place(place) // Windows counts borders that do not show.
+	if found := dsctl.FindWindowByTitle(title); found != nil {
+		found.Place(place) // Windows counts borders that do not show.
 	}
 	window.Show()
-	a.recordings.window = window
+	shown.window = window
 	go func() {
 		<-window.Done()
-		a.recordings.mutex.Lock()
-		defer a.recordings.mutex.Unlock()
-		if a.recordings.window == window {
-			a.recordings.window = nil
+		shown.mutex.Lock()
+		defer shown.mutex.Unlock()
+		if shown.window == window {
+			shown.window = nil
 		}
 	}()
 	return nil
 }
 
-func (a *app) closeRecordings() {
-	a.recordings.mutex.Lock()
-	defer a.recordings.mutex.Unlock()
-	if a.recordings.window != nil {
-		a.recordings.window.Close()
-		a.recordings.window = nil
+func (shown *pageWindow) close() {
+	shown.mutex.Lock()
+	defer shown.mutex.Unlock()
+	if shown.window != nil {
+		shown.window.Close()
+		shown.window = nil
 	}
 }
 

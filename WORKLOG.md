@@ -5081,3 +5081,23 @@ refused now while a match or a clock runs. The other ways to that setting were r
 ## 2027-01-01: Release 1.6.1
 
 1.6.0 with the practice clock above and the internet repair of PR 274. Only the programs of the field computer behave differently.
+
+## 2027-01-02: The watch page, for the shop on the school's network
+
+David wants the audience display and the cameras in the shop, which the field's Wi-Fi does not reach. New: a watch page on port 8800 of
+the cameras' computer, off at first ([docs/watch-page.md](docs/watch-page.md)). The field's router lets that one port through.
+
+**Decided:** it runs in the camera program and not in the FMS. The field computer sends 10.0.0.0/8 to the field radio and reaches the
+router only while its internet is on, so its answers would not find the way back to a school's 10.x network; the driver station
+computer's gateway is the router. The cameras are there too. The camera program is one display of the FMS and passes that on, so
+visitors never reach the FMS. A code of eight digits at first. A camera with something to blur is never shown, as covers on a page can
+be taken off by whoever looks at it. At most ten videos, as the driver station computer has one 100 Mbit/s cable for them and the robot.
+**Found on the way:** a browser puts white behind a see-through frame whose colour scheme is another one than the page's.
+**Not tried:** the real router, the school's network, a TV, Windows' question for the firewall.
+
+## 2027-01-02: Release 1.6.2
+
+Asked for by David, with the merge of the watch page (PR 295). 1.6.1 plus that page. David hoped for
+"an update to the DS app" and not another app, so Galaxia Driver Station has a button **Watch page** that opens its settings in a window,
+as it does the recordings. The page itself stays in the camera program, so the driver station computer needs both setup programs.
+The documentation site (PR 276) came to main in between and changes no program but the handbook page's links.

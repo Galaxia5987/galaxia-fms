@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The field, live</title>
+<link rel="icon" href="/page/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/page/tokens.css">
+<style>
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: var(--text); font: 16px/1.4 var(--font); }
+  #cameras { position: absolute; inset: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 3px; }
+  .camera { position: relative; min-width: 0; min-height: 0; overflow: hidden; cursor: pointer; background: var(--ink); }
+  .camera video, .camera img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .camera p { position: absolute; inset: 0; margin: 0; display: grid; place-content: center; color: var(--muted); }
+  .camera span { position: absolute; top: 10px; left: 10px; padding: 2px 10px; border-radius: 6px; background: rgba(11, 16, 19, .78); font-weight: 500; }
+  #cameras.one .camera:not(.large) { display: none; }
+  /* The display's own colour scheme: with another one a browser puts white behind it. */
+  #score { color-scheme: light; position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; background: transparent; }
+  #says { position: absolute; inset: 0; margin: 0; display: grid; place-content: center; text-align: center; padding: 20px; font-size: 24px; color: var(--muted); pointer-events: none; }
+  #buttons { position: absolute; top: 10px; right: 10px; display: flex; gap: 8px; transition: opacity .3s; }
+  .still #buttons:not(:focus-within) { opacity: 0; } .still { cursor: none; } .still .camera { cursor: none; }
+  button { font: inherit; font-weight: 500; color: inherit; background: rgba(11, 16, 19, .85); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 7px 14px; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main id="cameras" aria-label="Cameras"></main>
+<p id="says" role="status">Connecting to the field</p>
+<iframe id="score" title="Audience display" allow="autoplay" hidden></iframe>
+<div id="buttons">
+  <button id="with-score" hidden>Hide the score</button>
+  <button id="sound" hidden>Sound on</button>
+  <button id="full">Full screen</button>
+</div>
+<script type="module" src="/page/visitors.js"></script>
+</body>
+</html>

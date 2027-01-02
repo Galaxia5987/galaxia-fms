@@ -184,6 +184,8 @@ Only receives and records.
 | `-tracker` | string | `<your user folder>/.config/galaxia-cameras/tracker` | folder for the program that follows robots and balls for the field in 3D |
 | `-until-input-ends` | on or off | `off` | stop when the standard input is closed |
 | `-viewers` | string |  | addresses of other computers that may look at the pictures, with commas between; without this only this computer may |
+| `-visitors` | string | `<your user folder>/.config/galaxia-cameras/visitors.json` | file for what was chosen about the watch page |
+| `-visitors-port` | int | `8800` | port of the watch page for another network, which is off until somebody turns it on; 0 for none |
 
 ### `galaxia-camera send`
 
