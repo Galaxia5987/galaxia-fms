@@ -318,6 +318,44 @@ func TestDiagnostics(t *testing.T) {
 	}
 }
 
+func TestWarnsOfEntriesLostInAPause(t *testing.T) {
+	withPause := strings.Replace(
+		base, "    - { id: teleop,", "    - { id: pause, duration: 2, robots: disabled }\n    - { id: teleop,", 1,
+	)
+	balls := "points: { auto: 2, teleop: 1 }"
+	shield := "{ id: shield, type: enum, scope: alliance, options: [{ id: down }, { id: up, points: { teleop: 9 } }] }"
+	warning := func(element string) string {
+		return `"` + element + `" earns nothing for what a person enters in the phase "pause"; add phases: ` +
+			`[auto, teleop] to the element, without the pause, so that it counts for the phase before`
+	}
+	for _, tc := range []struct {
+		name, old, new string
+		line           int
+		message        string
+	}{
+		{"points by phase", "", "", 15, warning("balls")},
+		{"phases that list the pause", balls, balls + ", phases: [auto, pause, teleop]", 15, warning("balls")},
+		{"phases without the pause", balls, balls + ", phases: [auto, teleop]", 0, ""},
+		{"points for the pause", balls, "points: { auto: 2, pause: 2, teleop: 1 }", 0, ""},
+		{"the same points always", balls, "points: 2", 0, ""},
+		{"only sensors", balls, balls + ", edit: [device]", 0, ""},
+		{"an option's points", balls + " }\n", "points: 1 }\n  - " + shield + "\n", 16, warning("shield")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			game, diagnostics := Parse([]byte(strings.Replace(withPause, tc.old, tc.new, 1)))
+			assert.NotNil(t, game, "a warning does not stop a game")
+			assert.False(t, diagnostics.HasErrors())
+			if tc.message == "" {
+				assert.Empty(t, diagnostics)
+			} else if assert.Len(t, diagnostics, 1) {
+				assert.Equal(t, "warning", diagnostics[0].Severity)
+				assert.Equal(t, tc.line, diagnostics[0].Line)
+				assert.Equal(t, tc.message, diagnostics[0].Message)
+			}
+		})
+	}
+}
+
 func TestLoadDirRejectsMismatchedID(t *testing.T) {
 	dir := t.TempDir()
 	assert.NoError(t, os.MkdirAll(filepath.Join(dir, "other-name"), 0755))
