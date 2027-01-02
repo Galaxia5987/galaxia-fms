@@ -28,7 +28,7 @@ For clients that poll. The server remembers the last 5000 events.
 | Field | Type | Always there | Meaning |
 |---|---|---|---|
 | `events` | list of [Event](shapes.md#event) | yes |  |
-| `complete` | boolean | yes | False when events after "since" have already been forgotten |
+| `complete` | boolean | yes | False when events after "since" have already been forgotten, or when "since" is higher than lastSeq because the FMS has started again. Then the events are those since its start |
 | `more` | boolean | yes | True when the limit cut the list short |
 | `lastSeq` | integer | yes |  |
 
@@ -40,7 +40,7 @@ For clients that poll. The server remembers the last 5000 events.
 GET /api/v1/events/stream
 ```
 
-Each event has its sequence number as the SSE id and its type as the SSE event name, so EventSource resumes after a reconnect. When events could not be delivered (forgotten, or the client fell behind), a "stream.gap" event says so: reload state from the read endpoints. A comment line keeps the connection open every 15 seconds.
+Each event has its sequence number as the SSE id and its type as the SSE event name, so EventSource resumes after a reconnect. When events could not be delivered (forgotten, or the client fell behind), a "stream.gap" event says so: reload state from the read endpoints. The same event comes first when the client's number is higher than the last one because the FMS has started again; the events since its start follow. A comment line keeps the connection open every 15 seconds.
 
 | Parameter | Where | Type | Needed | Meaning |
 |---|---|---|---|---|
