@@ -1,0 +1,30 @@
+name: Probe window places
+on:
+  push:
+    branches: [claude/project-thread-kjntjm]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - shell: bash
+        run: |
+          go test -c -o dsctl.test.exe ./dsctl
+          go test -c -o ds.test.exe ./cmd/galaxia-ds
+          for i in $(seq 1 14); do
+            (cd cmd/galaxia-ds && ../../ds.test.exe -test.v > ../../ds.txt 2>&1) || true
+            (cd dsctl && ../dsctl.test.exe -test.run "Adapter|Dock" -test.v > ../out.txt 2>&1) && result=held || result=FAILED
+            echo "round $i $result, $(grep -c -- '--- PASS: TestDock' out.txt) Dock tests passed, $(grep -c -- '--- SKIP: TestDock' out.txt) skipped"
+            grep -E -B3 "PROBE" out.txt || true
+            if [ "$result" = FAILED ] || [ $i = 1 ]; then cat out.txt; fi
+          done

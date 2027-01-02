@@ -104,7 +104,10 @@ func (window *Window) Dock(place Rect, edge Edge) (func(), error) {
 // rests anywhere else is left there: scaling or a smallest size can keep it from filling its place exactly.
 func (window *Window) placeToStay(place Rect) bool {
 	before := window.Rect()
+	started := time.Now()
 	window.Place(place)
+	now := window.Rect()
+	println("DOCK before", before.X, before.Y, before.Width, before.Height, "asked", place.X, place.Y, place.Width, place.Height, "is", now.X, now.Y, now.Width, now.Height)
 	near := func(a, b int) bool { return max(a-b, b-a) <= 4 }
 	atCorner := near(before.X, place.X) && near(before.Y, place.Y)
 	if atCorner && near(before.Width, place.Width) && near(before.Height, place.Height) {
@@ -118,9 +121,11 @@ func (window *Window) placeToStay(place Rect) bool {
 			return false
 		}
 		if time.Now().After(end) {
+			println("PROBE limit, at corner", atCorner)
 			return atCorner // Right but for its size: it takes no other.
 		}
 		if window.Rect() == before {
+			println("PROBE placed again after us", time.Since(started).Microseconds())
 			window.Place(place)
 			placed = time.Now()
 		}
