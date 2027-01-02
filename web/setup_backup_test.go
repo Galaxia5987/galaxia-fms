@@ -17,6 +17,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -293,5 +294,29 @@ func TestSwapDatabaseFailure(t *testing.T) {
 		team, err := web.arena.Database.GetTeamById(254)
 		assert.Nil(t, err)
 		assert.NotNil(t, team)
+	}
+}
+
+// A page that sends somebody to a button or switch on Settings uses the words that stand there.
+func TestPagesNameWhatSettingsHas(t *testing.T) {
+	web := setupTestWeb(t)
+	addTestUsers(t, web, false)
+	admin := loginAs(t, web, personOf(model.RoleAdmin), "password-of-person")
+	web.arena.EventSettings.TbaDownloadEnabled = false
+	web.arena.EventSettings.TbaPublishingEnabled = true
+	// Without the tags and line breaks, as a person reads it.
+	read := func(path string) string {
+		recorder := web.request("GET", path, "", admin)
+		require.Equal(t, 200, recorder.Code, path)
+		return strings.Join(strings.Fields(regexp.MustCompile(`<[^>]*>`).ReplaceAllString(recorder.Body.String(), "")), " ")
+	}
+	settings := read("/setup/settings")
+	for _, named := range []struct{ path, sentence, name string }{
+		{"/setup/backup", "Teams, matches and results are in Settings, Save Copy of Database.", "Save Copy of Database"},
+		{"/setup/awards", "with Publish Awards in Settings, on the Publishing tab.", "Publish Awards"},
+		{"/setup/teams", "turn on Enable Team Info Download in Settings.", "Enable Team Info Download"},
+	} {
+		assert.Contains(t, read(named.path), named.sentence)
+		assert.Contains(t, settings, named.name)
 	}
 }
