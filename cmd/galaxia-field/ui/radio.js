@@ -148,6 +148,7 @@
 
   async function programRobot() {
     const team = program.team || robot().team_number;
+    if (!team) { renderReport(null, "Save your team number and 6 GHz key above first."); return; }
     if (!confirm(`Program the radio at ${program.address || robot().address || "192.168.69.1"} as team ${team}'s robot radio? ` +
       "Its Wi-Fi restarts for under a minute.")) return;
     const box = $("#robot-report");

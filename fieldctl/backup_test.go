@@ -14,6 +14,7 @@ import (
 // secretProfile is a field with every secret set, each to a value that starts with "hush".
 func secretProfile(t *testing.T) *Profile {
 	profile := DefaultProfile()
+	profile.RobotRadio.TeamNumber = SimulatedTeam
 	profile.SetPath(filepath.Join(t.TempDir(), "galaxia-field.yaml"))
 	profile.FieldName, profile.Adapter = "Tent", "Ethernet 6"
 	profile.Key, profile.Radio.Password = "hush-key", "hush-radio"

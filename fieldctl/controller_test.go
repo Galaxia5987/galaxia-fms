@@ -24,11 +24,12 @@ func init() {
 
 func simulatedController(t *testing.T, start string) (*Controller, *SimulatedHardware) {
 	profile := DefaultProfile()
+	profile.RobotRadio.TeamNumber = SimulatedTeam
 	profile.SetPath(filepath.Join(t.TempDir(), "galaxia-field.yaml"))
 	for id, mode := range profile.Modes {
 		mode.Radio.Firmware = "firmware/" + id + ".bin"
 		if mode.Radio.TeamAccessPoint != nil {
-			mode.Radio.TeamAccessPoint.WpaKey6 = "robotKey5987"
+			mode.Radio.TeamAccessPoint.TeamNumber, mode.Radio.TeamAccessPoint.WpaKey6 = SimulatedTeam, "robotKey5987"
 		}
 	}
 	hardware := NewSimulatedHardware(profile, start)
@@ -229,6 +230,8 @@ func TestProfileRoundTrip(t *testing.T) {
 	profile, err := LoadProfile(path)
 	assert.Nil(t, err)
 	profile.Switch.Password = "pw"
+	profile.RobotRadio.TeamNumber = 5987
+	assert.Nil(t, profile.Validate())
 	assert.Nil(t, profile.Save())
 	again, err := LoadProfile(path)
 	assert.Nil(t, err)

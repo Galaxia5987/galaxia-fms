@@ -1,6 +1,6 @@
 // The steps of a mode change, in the order that keeps everything reachable: this computer first gets both the
 // field address and the radio's management address, the switch moves its VLANs (the FMS port and the switch's own
-// address stay in VLAN 100 throughout), and only then is the radio flashed, since it comes back on the other side.
+// address stay in the field's VLAN throughout), and only then is the radio flashed, since it comes back on the other side.
 
 package fieldctl
 
@@ -111,7 +111,7 @@ func (controller *Controller) plan(target string) []*Step {
 	if mode.Radio.TeamAccessPoint != nil {
 		steps = append(steps, &Step{
 			Id: "radio-config", Title: "Radio as an access point",
-			Detail: fmt.Sprintf("Team %d, so the robot's radio links to it", mode.Radio.TeamAccessPoint.TeamNumber),
+			Detail: teamAccessPointText(mode.Radio.TeamAccessPoint.TeamNumber),
 			run: func(ctx context.Context, step *Step) error {
 				return controller.configureTeamAccessPoint(ctx, step, mode)
 			},
@@ -410,8 +410,19 @@ func (controller *Controller) waitForEarlierFlash(ctx context.Context, step *Ste
 var errFlashingOn = errors.New("Cancelled, but the radio had already taken the new firmware and is flashing it: " +
 	"leave it powered and plugged in. The next mode change waits for it to come back (two to three minutes)")
 
+func teamAccessPointText(team int) string {
+	if team == 0 {
+		return "Needs your team number: enter it on the Radio tab first"
+	}
+	return fmt.Sprintf("Team %d, so the robot's radio links to it", team)
+}
+
 func (controller *Controller) configureTeamAccessPoint(ctx context.Context, step *Step, mode *ModeConfig) error {
 	config := *mode.Radio.TeamAccessPoint
+	if config.TeamNumber == 0 {
+		return errors.New("no team number is saved for the robot: enter it and the robot radio's 6 GHz key on the " +
+			"Radio tab, save, and try again")
+	}
 	if config.WpaKey6 == "" {
 		return errors.New("no Wi-Fi key is saved for the robot: enter the robot radio's 6 GHz key on the Radio tab " +
 			"(8 to 16 letters and digits, the same one the robot radio has), save, and try again")

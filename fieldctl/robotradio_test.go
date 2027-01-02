@@ -9,10 +9,6 @@ import (
 
 func TestRobotRadioIsTheOnePlaceForTheTeamAndKey(t *testing.T) {
 	profile := DefaultProfile()
-	// A profile from before the robot radio had a place takes normal mode's team.
-	assert.Nil(t, profile.Validate())
-	assert.Equal(t, 5987, profile.RobotRadio.TeamNumber)
-
 	profile.RobotRadio = RobotRadioSettings{TeamNumber: 1690, WpaKey6: "robotKey1690", WpaKey24: "laptopKey1690"}
 	assert.Nil(t, profile.ValidateEdit())
 	teamAp := profile.Modes["normal"].Radio.TeamAccessPoint
