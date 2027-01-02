@@ -83,7 +83,7 @@ Tells the FMS that a gate of the field is closed, so that no match starts while 
 Look out for:
 
 - Use a contact that is closed while the gate is closed. Then a broken wire reads as an open gate.
-- Choose the automation "Gate closed" on the FMS's Automation page.
+- Choose the automation "Field gate must be closed" on the FMS's Automation page.
 - It keeps people from starting too early. It does not replace looking.
 
 [Full parts list and every drawing](https://github.com/Galaxia5987/galaxia-fms/blob/main/field-devices/kits/devices/gate-switch.md)
@@ -360,7 +360,7 @@ Up to four switches that mark something as done, such as a lever pulled or a doo
 Look out for:
 
 - Anything that closes a contact works: a limit switch, a magnet contact, a pressure mat.
-- For climbing or parking time, give a switch the job "Time while held".
+- For climbing or parking time, give a switch the job "Measure how long".
 
 [Full parts list and every drawing](https://github.com/Galaxia5987/galaxia-fms/blob/main/field-devices/kits/devices/touch-sensors.md)
 
