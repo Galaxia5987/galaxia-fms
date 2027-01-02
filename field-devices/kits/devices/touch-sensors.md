@@ -5,7 +5,7 @@ Up to four switches that mark something as done, such as a lever pulled or a doo
 ## Look out for
 
 - Anything that closes a contact works: a limit switch, a magnet contact, a pressure mat.
-- For climbing or parking time, give a switch the job "Time while held".
+- For climbing or parking time, give a switch the job "Measure how long".
 - Printed case: node_base. See [the cases](../cases/README.md).
 
 ## When the FMS is off or out of reach

@@ -11,6 +11,6 @@ parts:
 case: node_base
 build:
   - 'Anything that closes a contact works: a limit switch, a magnet contact, a pressure mat.'
-  - For climbing or parking time, give a switch the job "Time while held".
+  - For climbing or parking time, give a switch the job "Measure how long".
 without_fms: Nothing is scored. When the FMS is back it sees how the switches stand then.
 recipes: [toggle, hold-timer, held-for]
