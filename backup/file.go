@@ -1,6 +1,6 @@
 // Package backup puts a whole field into one file and back: its accounts, devices, what the devices and lights do, the
 // automations, the settings, its own games and the field app's setup. It is for moving a field to another computer. The
-// event itself (teams, matches, results) is not in it: Settings → Save database has that.
+// event itself (teams, matches, results) is not in it: Settings → Save Copy of Database has that.
 //
 // The rule for secrets: passwords travel only in a file that has a password of its own, locked with it, and with them
 // what lets the devices be recognised. Tokens, sign-ins, invites and keys never travel. docs/backup.md says it to

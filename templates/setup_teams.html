@@ -20,7 +20,8 @@ UI for configuring the team list for an event.
       <fieldset>
         <legend>Import Teams</legend>
         {{if not .EventSettings.TbaDownloadEnabled}}
-        <p>To automatically download data about teams, enable TBA Team Info Download on the settings page</p>
+        <p>To automatically download data about teams, turn on <b>Enable Team Info Download</b> in
+          <a href="/setup/settings">Settings</a>.</p>
         {{end}}
         <div class="row mb-3">
           <textarea class="form-control" rows="10" name="teamNumbers"
