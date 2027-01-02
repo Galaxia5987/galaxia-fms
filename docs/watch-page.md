@@ -26,7 +26,8 @@ off, as on a programming evening, the cameras are there alone.
 You need the camera program on the driver station computer ([cameras](cameras/overview.md)), and the field's router in router mode
 ([internet](network/internet.md)).
 
-1. **Driver station computer:** open <http://localhost:8791/visitors>, or **Watch page** at the top of the cameras page. Press **Turn the
+1. **Driver station computer:** in Galaxia Driver Station press **Watch page**, at the top right. In a browser it is
+    <http://localhost:8791/visitors>. Press **Turn the
     watch page on**. Windows asks for an administrator: that lets other networks reach this one port.
 2. Tick **The cameras**, and untick those that nobody should see. A camera that you add later stays off until you tick it.
 3. **The router:** open its page. On a TP-Link Archer go to **Advanced**, **NAT Forwarding**, **Port Forwarding** and press **Add**: external
@@ -66,4 +67,5 @@ Untick **The cameras**, and within seconds only the score is left. **Turn the wa
 | The address is right and nothing comes | The school's network may keep its devices apart, or its Wi-Fi from its cables. Try from a computer that is plugged into a socket near the field's, then ask IT whether the workshop may reach the router's address on TCP port 8800 |
 | **Windows' firewall still keeps others out** in the settings | Press **Let them in** and say Yes to Windows |
 | Cameras, but no score | The FMS does not run, or the driver station computer does not reach it |
+| Galaxia Driver Station says that the camera program does not run, or is too old | Run the newest `galaxia-cameras-setup.exe` on the driver station computer |
 | **Too many wrong codes** | Wait ten minutes |

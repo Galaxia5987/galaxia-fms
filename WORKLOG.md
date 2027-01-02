@@ -5097,5 +5097,7 @@ be taken off by whoever looks at it. At most ten videos, as the driver station c
 
 ## 2027-01-02: Release 1.6.2
 
-Asked for by David, with the merge of the watch page (PR 295). 1.6.1 plus that page; only `galaxia-cameras-setup.exe` behaves differently.
+Asked for by David, with the merge of the watch page (PR 295). 1.6.1 plus that page. David hoped for
+"an update to the DS app" and not another app, so Galaxia Driver Station has a button **Watch page** that opens its settings in a window,
+as it does the recordings. The page itself stays in the camera program, so the driver station computer needs both setup programs.
 The documentation site (PR 276) came to main in between and changes no program but the handbook page's links.

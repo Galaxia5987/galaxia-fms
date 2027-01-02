@@ -390,6 +390,7 @@ $("#arrange").onclick = async () => {
   refresh();
 };
 $("#recordings").onclick = () => api("/api/recordings/open", {}).catch((error) => toast(error.message, true));
+$("#watch").onclick = () => api("/api/watch/open", {}).catch((error) => toast(error.message, true));
 $("#identify").onclick = () => api("/api/identify", {}).catch((error) => toast(error.message, true));
 $("#opt-start").onchange = (event) => saveSettings({ arrangeOnStart: event.target.checked });
 $("#opt-keep").onchange = (event) => saveSettings({ keepArranged: event.target.checked });

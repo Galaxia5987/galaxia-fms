@@ -90,6 +90,11 @@ team, code or time. Click one to open it. **Compare** on two shows them side by 
 
 Keys: arrows to move, **O** opens, **C** compares, **S** keeps, **/** searches.
 
+## Watch page
+
+**Watch page**, at the top, opens the settings of a page that shows the cameras and the score on a screen in another room. It is off until
+you turn it on, and it is part of the cameras' program on this computer. The steps are in [The watch page](../watch-page.md).
+
 ## Letting this computer change the field
 
 Every computer on the field may watch. To switch the mode from this app, do one of these:

@@ -65,7 +65,9 @@ type app struct {
 	robot robotProbe
 	strip stationStrip
 	// The window with the films; see recordings.go.
-	recordings recordingsWindow
+	recordings pageWindow
+	// The window with the settings of the watch page; see watch.go.
+	watch pageWindow
 }
 
 // fieldView is the field app as this driver station sees it.
@@ -626,9 +628,10 @@ func (a *app) keepArranged() {
 	}
 }
 
-// closePanel closes the stops, the strip and the recordings' window when the app closes.
+// closePanel closes the stops, the strip and the windows with the camera program's pages when the app closes.
 func (a *app) closePanel() {
-	a.closeRecordings()
+	a.recordings.close()
+	a.watch.close()
 	a.stripBar.close()
 	a.stops.close()
 }
@@ -754,6 +757,7 @@ func (a *app) routes() http.Handler {
 	}
 	a.stripRoutes(mux)
 	a.recordingsRoutes(mux)
+	a.watchRoutes(mux)
 	mux.HandleFunc("GET /api/panel", func(w http.ResponseWriter, r *http.Request) {
 		a.mutex.Lock()
 		field := a.field

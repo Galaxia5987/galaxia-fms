@@ -58,6 +58,6 @@ func TestRecordingsWindow(t *testing.T) {
 
 	// Without a camera program a second press makes it anew, and never a second one beside it.
 	assert.Nil(t, a.openRecordings(context.Background()))
-	a.closeRecordings()
+	a.recordings.close()
 	assert.Eventually(t, func() bool { return dsctl.FindWindowByTitle(recordingsTitle) == nil }, 5*time.Second, 50*time.Millisecond)
 }
