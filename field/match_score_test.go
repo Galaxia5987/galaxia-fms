@@ -236,14 +236,16 @@ func TestScoreChangeGraceWindow(t *testing.T) {
 	assert.Equal(t, "auto", change.Bucket)
 	assert.Equal(t, "auto", arena.Score.State.Alliances["red"].Robots[0]["auto_tower"].Phase)
 
-	// What a person enters for an element that the current phase accepts too belongs to the current phase.
 	change = apply(t, arena, count("blue", "fuel", testScorer))
 	assert.Equal(t, "pause", change.Phase)
-	assert.Equal(t, "", change.Bucket)
+	assert.Equal(t, "auto", change.Bucket)
+
+	// What a person enters for an element that the current phase accepts too belongs to the current phase.
 	change = apply(t, arena, setTower("endgame_tower", testScorer))
+	assert.Equal(t, "pause", change.Phase)
 	assert.Equal(t, "", change.Bucket)
 	assert.Equal(t, map[string]int{"auto": 2}, fuel("red"))
-	assert.Equal(t, map[string]int{"pause": 1}, fuel("blue"))
+	assert.Equal(t, map[string]int{"auto": 1}, fuel("blue"))
 
 	// Half a second into teleop the window of auto has closed, three and a half seconds after its end. The pause
 	// has no window of its own: nothing was moving in it that could still arrive.

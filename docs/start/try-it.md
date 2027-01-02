@@ -96,7 +96,7 @@ Press once anywhere on the audience's screen. Browsers play no sound in a page t
 1. On **Match play**, press **Start match**. A short countdown runs on the audience's screen, then the 15 seconds of autonomous.
 2. On the scorer's page, press **+** three times during autonomous. Red has **6** points, on every screen at once.
 3. Wait until the top of the scorer's page says **Teleop**, and press **+** once more. That ball is worth 1, so red has **7**. In the short
-    **Pause** before it, a ball gives no points.
+    **Pause** before it, a ball still counts for autonomous. (Up to version 1.6.2 it gives no points.)
 
 ![The scorer's page for red: three balls counted, each with an Undo button](../images/start/try-score.png)
 

@@ -65,6 +65,8 @@ elements:
     type: counter
     scope: alliance
     edit: [device, scorer]
+    # Not the pause: fuel that a scorer enters just after autonomous then counts as autonomous fuel.
+    phases: [auto, transition, shift1, shift2, shift3, shift4, endgame]
     cycle: true
     # One point per fuel scored while the hub was active. The hub is always active in auto, the transition and
     # the endgame. The alliance that won auto is active in shifts 2 and 4; the other alliance in shifts 1 and 3.
