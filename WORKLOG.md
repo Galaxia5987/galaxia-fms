@@ -5094,3 +5094,8 @@ visitors never reach the FMS. A code of eight digits at first. A camera with som
 be taken off by whoever looks at it. At most ten videos, as the driver station computer has one 100 Mbit/s cable for them and the robot.
 **Found on the way:** a browser puts white behind a see-through frame whose colour scheme is another one than the page's.
 **Not tried:** the real router, the school's network, a TV, Windows' question for the firewall.
+
+## 2027-01-02: Release 1.6.2
+
+Asked for by David, with the merge of the watch page (PR 295). 1.6.1 plus that page; only `galaxia-cameras-setup.exe` behaves differently.
+The documentation site (PR 276) came to main in between and changes no program but the handbook page's links.

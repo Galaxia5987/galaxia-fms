@@ -19,6 +19,7 @@ The programs are on GitHub, under [the newest release](https://github.com/Galaxi
 
 | Version | Date | What it brought |
 |---------|------|-----------------|
+| [1.6.2](v1.6.2.md) | 2 January 2027 | The watch page: the cameras and the score on a screen in another room, over the school's network |
 | [1.6.1](v1.6.1.md) | 1 January 2027 | Two repairs for the field computer: the practice clock starts in normal mode, and the internet turns on when Windows still has the router's name server |
 | [1.6.0](v1.6.0.md) | 1 January 2027 | For a Raspberry Pi 5 as a robot controller only: one program makes the whole SD card, and a Robot Signal Light |
 | [1.5.2](v1.5.2.md) | 1 January 2027 | The Update button works again after the project moved on GitHub. Older versions need this one, or a newer one, installed by hand |
