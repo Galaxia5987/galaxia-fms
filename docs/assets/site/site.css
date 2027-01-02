@@ -182,6 +182,12 @@ dialog.zoom img.zoom__full { max-width: max(100vw, 50rem); max-height: none; cur
 }
 
 /* ---- Paper ---- */
+/* A point to tick: an empty box until it is ticked. The theme's grey tick reads as done. */
+.md-typeset [type="checkbox"]:not(:checked) + .task-list-indicator::before {
+  box-sizing: border-box; background: none; border: 2px solid var(--muted); border-radius: 3px;
+  -webkit-mask-image: none; mask-image: none; transform: scale(.8);
+}
+
 @media print {
   @page { margin: 16mm 14mm; }
   :focus-visible { outline: none; }

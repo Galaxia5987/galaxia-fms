@@ -5,6 +5,7 @@ see mkdocs.yml).
 The FMS shows the handbook itself and would print the front matter, and a release's notes are also the text of the
 release on GitHub.
 """
+import json
 import re
 from pathlib import Path
 
@@ -14,6 +15,8 @@ SEARCH_ORDER = (
     (0.6, r"(app/)?notices\.md"),
     (0.3, r"(api|milestones|releases|develop)/.*|sdk/.*-reference\.md|PLAN\.md|architecture\.md|games/keys\.md"),
     (3, r"help/.*"),
+    (0.6, r"sdk/.*"),
+    (1.5, r"(network|people)/.*"),
     (2, r"(run|setup)/.*|(handbook|practice|installing|accounts)\.md"),
 )
 
@@ -38,3 +41,11 @@ def on_post_build(config):
     """Search engines read robots.txt at the top of a domain. It names the sitemap by the address in mkdocs.yml."""
     text = f"User-agent: *\nAllow: /\n\nSitemap: {config.site_url}sitemap.xml\n"
     Path(config.site_dir, "robots.txt").write_text(text, encoding="utf-8")
+
+    # The search reads "Wi-Fi" as two words, and most people type "wifi": put that word beside it.
+    index = Path(config.site_dir, "search/search_index.json")
+    pages = json.loads(index.read_text(encoding="utf-8"))
+    for entry in pages["docs"]:
+        if "Wi-Fi" in entry["title"] + entry["text"]:
+            entry["text"] += " <p>wifi</p>"
+    index.write_text(json.dumps(pages, separators=(",", ":")), encoding="utf-8")
