@@ -103,7 +103,9 @@ async function works(name, receives) {
   else await until(name + ": there is no cameras page", async () => !(await answers(camerasPage)), 30);
 }
 async function quit() {
-  await fetch(setupPage + "/do", { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"quit": true}' });
+  // The program may end before it has answered: that it has ended is what the next line looks at.
+  await fetch(setupPage + "/do", { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"quit": true}' })
+    .catch(() => {});
   await until("it has ended", async () => !(await answers(setupPage)) && !commandLines().trim(), 40);
 }
 
