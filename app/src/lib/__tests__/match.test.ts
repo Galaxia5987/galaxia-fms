@@ -1,6 +1,6 @@
 import type { GameElement, GameView, MatchTime } from '@/api/types';
 import { clockText, countdownSeconds, matchState } from '@/lib/clock';
-import { may, stoppableStations } from '@/lib/permissions';
+import { may, mayPractise, stoppableStations } from '@/lib/permissions';
 import { counterTotal, editable, nextCard, panelSections, panelsOf, timerSeconds } from '@/lib/scoring';
 import { ago, sentence } from '@/lib/words';
 
@@ -79,6 +79,16 @@ test('a team may stop only its own robot', () => {
   expect(stoppableStations(['stop'], 0, teams)).toEqual(['R1', 'R2', 'B1']);
   expect(stoppableStations(null, 5987, teams)).toEqual([]);
   expect(may(null, 'view')).toBe(false);
+});
+
+test('a driver runs practice without the right to run matches', () => {
+  const driver = ['view', 'practice', 'stop', 'queue_own', 'robot', 'internet']; // As the field gives them.
+  expect(mayPractise(driver)).toBe(true);
+  expect(may(driver, 'run_matches')).toBe(false);
+  expect(mayPractise(['view', 'run_matches'])).toBe(true); // A field operator of an older Galaxia.
+  expect(mayPractise(['*'])).toBe(true);
+  expect(mayPractise(['view', 'score', 'stop'])).toBe(false);
+  expect(mayPractise(null)).toBe(false);
 });
 
 test('words', () => {
