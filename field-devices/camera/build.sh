@@ -29,9 +29,11 @@ cp -r "$here/images" "$home/"
 cp "$here/pi/install.sh" "$here/pi/check.sh" "$home/pi/"
 mkdir "$home/positions"
 find "$here/positions" -maxdepth 1 -type f ! -name 'test_*' -exec cp {} "$home/positions/" \;
+guides=("$here/README.md=README.md" "$here/positions/README.md=positions/README.md")
 for guide in cameras live-stream doglog doglog-room blur all-cameras evening-strip log-files log-marks clips \
   recording-light compare-autonomous; do
   cp "docs/$guide.md" "$home/docs/"
+  guides+=("docs/$guide.md=docs/$guide.md")
   # The pictures that the guide shows, in the same folders.
   { grep -o -E 'images/[A-Za-z0-9._/-]+' "docs/$guide.md" || true; } | sort -u | while read -r picture; do
     [ -f "docs/$picture" ] || continue
@@ -39,4 +41,6 @@ for guide in cameras live-stream doglog doglog-room blur all-cameras evening-str
     cp "docs/$picture" "$home/docs/$picture"
   done
 done
+# The rest of the repository is not in the folder: links to it lead to the documentation site.
+python3 "$here/zip_links.py" . "$home" "${guides[@]}"
 (cd "$home" && sha256sum galaxia-camera.exe galaxia-stream.exe pi/galaxia-camera-*)
