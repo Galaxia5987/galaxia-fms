@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -127,10 +128,41 @@ func TestPlanPicksPins(t *testing.T) {
 
 func TestSupplies(t *testing.T) {
 	strip := func(n int) []KitPart { return []KitPart{{Part: Part{Type: "strip", N: n, Limit: 0.5}}} }
-	assert.Equal(t, 0, supply5V(BoardDevKit, strip(30)))
+	assert.Equal(t, 2, supply5V(BoardDevKit, strip(30)))
 	assert.Equal(t, 2, supply5V(BoardEth, strip(30)))
 	assert.Equal(t, 10, supply5V(BoardDevKit, strip(150)))
 	assert.Equal(t, 44, supply5V(BoardDevKit, strip(1200)))
+	assert.Equal(t, 0, supply5V(BoardDevKit, nil))
+	assert.Equal(t, 0, supply5V(BoardDevKit, Find("match-timer").PartsOn(BoardDevKit, true)))
+}
+
+// A strip's current does not fit through the DevKit's 5V pin, so every kit with one has a supply and a fuse for it, in
+// the drawing and in the parts list.
+func TestStripsHaveTheirOwnSupply(t *testing.T) {
+	strips := 0
+	for _, kit := range All() {
+		for _, board := range kit.Boards {
+			parts := kit.PartsOn(board, true)
+			if !slices.ContainsFunc(parts, func(part KitPart) bool { return part.Type == "strip" || part.Type == "digits" }) {
+				continue
+			}
+			strips++
+			drawing := Wiring(&kit, board, parts)
+			assert.Contains(t, drawing, "5 V supply, ", kit.ID+" on "+board)
+			assert.NotContains(t, drawing, "USB charger", kit.ID+" on "+board)
+			var bought []string
+			for _, item := range ShoppingList(&kit, board, parts) {
+				bought = append(bought, item.Name)
+			}
+			list := strings.Join(bought, "\n")
+			assert.Contains(t, list, "5 V supply, ", kit.ID+" on "+board)
+			assert.Contains(t, list, "Fuse holder", kit.ID+" on "+board)
+			assert.NotContains(t, list, "USB charger", kit.ID+" on "+board)
+		}
+	}
+	assert.GreaterOrEqual(t, strips, 4)
+	// Without its light the goal counter still runs on a charger.
+	assert.Equal(t, 0, supply5V(BoardDevKit, Find("goal-counter").PartsOn(BoardDevKit, false)))
 }
 
 func TestFirmware(t *testing.T) {

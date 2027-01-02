@@ -377,10 +377,13 @@ func amps5V(parts []KitPart) float64 {
 	return amps
 }
 
-// supply5V is the size of the 5 V supply to buy, in amps; 0 when a USB charger does.
+// supply5V is the size of the 5 V supply to buy, in amps; 0 when a USB charger does. On a charger the parts hang on the
+// DevKit's 5V pin, behind a small diode made for 1 A. An LED strip never does: its brightness limit is only a setting.
+// MAX7219 blocks may, because text and clocks light few of their dots.
 func supply5V(board string, parts []KitPart) int {
 	amps := amps5V(parts)
-	if amps <= 1.5 && board == BoardDevKit {
+	leds := slices.ContainsFunc(parts, func(part KitPart) bool { return part.Type == "strip" || part.Type == "digits" })
+	if amps <= 1.5 && board == BoardDevKit && !leds {
 		return 0
 	}
 	sizes := []int{2, 3, 5, 10, 15, 20, 30, 40}

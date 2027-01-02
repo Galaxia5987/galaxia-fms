@@ -8,6 +8,7 @@ Counts every game piece that breaks a light beam. The board does the counting, s
 - Aim the sender and the receiver at each other until the number stands still, then tighten the screws.
 - Keep sun and stage lights off the receiver.
 - Drop 20 pieces before each event day and compare the number.
+- With the light, a 5 V supply feeds the strip and the board. Take the wire off an ESP32 DevKit's 5V pin before you plug in USB.
 - Printed case: node_base, and two beam_holder and beam_cover for each goal. See [the cases](../cases/README.md).
 
 ## When the FMS is off or out of reach
@@ -22,7 +23,8 @@ It goes on counting. What it counted while the FMS was gone is added when it com
 |---|---|---|
 | 1 | ESP32 DevKit board (ESP32-WROOM-32). The original ESP32, not an S2, S3, C3 or C6. 30 or 38 pins. | $7 |
 | 1 | USB cable that carries data | $4 |
-| 1 | USB charger, 5 V 2 A. Feeds the board. | $8 |
+| 1 | 5 V supply, 2 A. Feeds the board and the parts on 5 V. | $10.4 |
+| 1 | Fuse holder with a 2 A fuse. In the + wire of the 5 V supply. | $2 |
 | 1 | Infrared break-beam pair, 5 mm LEDs (Adafruit 2168 or alike). For "Goal". Reaches about 50 cm. A sensor that puts out 5 V or more needs an optocoupler: the board's pins take 3.3 V. | $6 |
 | 1 | Infrared break-beam pair, 5 mm LEDs (Adafruit 2168 or alike). For "Second goal". Reaches about 50 cm. A sensor that puts out 5 V or more needs an optocoupler: the board's pins take 3.3 V. | $6 |
 | 1 | WS2812B LED strip, 5 V, 60 LEDs a metre. 30 LEDs for "Goal light"; sold in rolls of 5 m. | $25 |

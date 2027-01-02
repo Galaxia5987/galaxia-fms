@@ -39,7 +39,7 @@ The ready-made **Goal counter** has two beams, and you can add more with **Add a
 > Wire with the power off. The strip needs its own 5 V supply and a fuse. Before you plug a USB cable into the board, take the wire off its **5V** pin: a board
 > gets its power in [one way at a time](boards.md#rules-for-the-pins).
 
-[![Wiring of the goal counter: two beam receivers on pins 27 and 32, their senders on 3.3 V, and a strip of 60 LEDs on pin 4 through a 74AHCT125 level shifter, with a 5 volt 3 amp supply and a fuse](../images/build-electronics/goal-counter-wiring.svg)](../images/build-electronics/goal-counter-wiring.svg)
+[![Wiring of the goal counter: two beam receivers on pins 27 and 32, their senders on 3.3 V, and a strip of 30 LEDs on pin 4 through a 74AHCT125 level shifter, with a 5 volt 2 amp supply and a fuse](../images/build-electronics/goal-counter-wiring.svg)](../images/build-electronics/goal-counter-wiring.svg)
 
 | Part | Wire | ESP32 DevKit |
 |---|---|---|
@@ -51,8 +51,7 @@ The ready-made **Goal counter** has two beams, and you can add more with **Add a
 Without the strip you need only the board, the beams and a USB charger. The strip, its level shifter and its supply are explained in [Lights](lights.md#wire-it).
 
 > [!NOTE]
-> The program starts with 30 LEDs and then draws the strip on the board's own 5V pin, with a USB charger. Give the strip its own supply, as in the drawing above. It is the program's drawing for
-> 60 LEDs.
+> The drawing is the program's, for the 30 LEDs it starts with. For 60 LEDs, take a 3 A supply and a 3 A fuse, as in the [parts list](parts.md#goal-counter-with-lights). They are right for 30 LEDs too.
 
 ## Put it on the goal
 
