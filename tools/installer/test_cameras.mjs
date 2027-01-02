@@ -67,7 +67,11 @@ async function open(setup) {
     return browser.contexts()[0]?.pages().length > 0;
   });
   const page = browser.contexts()[0].pages()[0];
-  await page.waitForFunction(() => document.getElementById("title").textContent !== "Galaxia cameras");
+  // The window's first page can still be empty at this moment, without a title to read.
+  await page.waitForFunction(() => {
+    const title = document.getElementById("title");
+    return title !== null && title.textContent !== "Galaxia cameras";
+  });
   const leave = async () => {
     const ended = new Promise((resolve) => child.on("exit", resolve));
     await page.click("#close").catch(() => {}); // The window goes away with the page in it.
