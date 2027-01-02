@@ -19,6 +19,10 @@ import (
 func testServer(t *testing.T) *server {
 	profile := fieldctl.DefaultProfile()
 	profile.SetPath(filepath.Join(t.TempDir(), "galaxia-field.yaml"))
+	profile.RobotRadio.TeamNumber = fieldctl.SimulatedTeam
+	if err := profile.Validate(); err != nil {
+		t.Fatal(err)
+	}
 	hardware := fieldctl.NewSimulatedHardware(profile, "normal")
 	return &server{controller: fieldctl.NewController(profile, hardware, true), profile: profile}
 }

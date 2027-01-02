@@ -45,13 +45,13 @@ other ones: follow that page.
 | 2 | Which switch, and its address | **Identify the switch** tries it |
 | 3 | Nothing: it shows which cable goes into which port | Other ports? Change them in **Setup**, **Switch ports**, not the cables |
 | 4 | Your team number, the robot's 6 GHz Wi-Fi key and the field radio's password | It says **ready** for each mode whose radio firmware it has found |
-| 5 | Nothing: it shows the Wi-Fi for field devices and phones | See the warning below |
+| 5 | The name and password of the Wi-Fi for field devices and phones | See the warning below |
 | 6 | The firewall | The setup program did it already. Pressing it again does no harm |
 | 7 | An admin password for the FMS | You can leave it: the accounts of step 5 below do the same job better |
 
 > [!WARNING]
-> The Wi-Fi name and password on page 5 are the same in every Galaxia, and anybody can read them here. Choose your own password for that
-> Wi-Fi, and put the same one into each field device.
+> Choose your own password for that Wi-Fi, and put the same one into each field device. Up to version 1.6.2, page 5 asks for nothing and shows
+> an example, `galaxia-devices` with the password `galaxia-field`, that is the same in every Galaxia. Anybody can read it here.
 
 The radio's firmware comes from Vivid-Hosting, not with Galaxia. Put its files (`.img.enc`) into the folder `firmware` in
 `C:\ProgramData\Galaxia`, or choose them on the **Radio** tab. The modes, the radio and the switch are explained in

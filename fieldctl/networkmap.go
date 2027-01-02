@@ -324,7 +324,7 @@ func buildNetworkMap(in networkInputs) *NetworkMap {
 				Online: seen[devicesPort].Up || in.snapshot == nil})
 		}
 		router.Name = "Field devices Wi-Fi"
-		router.Detail = "galaxia-devices"
+		router.Detail = profile.DevicesWifi.Name
 		for _, id := range order {
 			if node := nodes[id]; node.Wireless && node.Port == devicesPort {
 				node.Parent = router.Id

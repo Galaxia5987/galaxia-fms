@@ -266,8 +266,8 @@ func internetRouterSteps(profile *Profile) []string {
 	ip, mask, _ := profile.fieldAddressing()
 	ip, mask = nonEmpty(ip, "10.0.100.5"), nonEmpty(mask, "255.255.255.0")
 	return []string{
-		fmt.Sprintf("On a phone or laptop on the galaxia-devices Wi-Fi, open the router's page: http://%s/ if it has "+
-			"that address already, or http://tplinkwifi.net, and log in with its password.", router),
+		fmt.Sprintf("On a phone or laptop on %s, open the router's page: http://%s/ if it has "+
+			"that address already, or http://tplinkwifi.net, and log in with its password.", profile.wifiText(), router),
 		"Advanced → Operation Mode (under Advanced → System on some Archers): choose Wireless Router, not Access " +
 			"Point. Save. It restarts, and may go back to its factory address (http://tplinkwifi.net finds it).",
 		"Advanced → Network → Internet: Dynamic IP, so the school's network gives it an address. Save. The page " +
@@ -278,7 +278,7 @@ func internetRouterSteps(profile *Profile) []string {
 			"%s (the router itself), Primary DNS %s (this computer, which passes the phones' lookups on only while "+
 			"the internet is on, and only for those allowed), Secondary DNS empty: a second DNS server would let "+
 			"phones around the switch. Save.", router, ip),
-		"Wireless: keep the network name galaxia-devices and its password, so field devices and phones join as " +
+		"Wireless: keep the name and password of " + profile.wifiText() + ", so field devices and phones join as " +
 			"before. Then turn each phone's Wi-Fi off and on, so it takes the new settings."}
 }
 
@@ -882,7 +882,7 @@ func (controller *Controller) InternetGuide(ctx context.Context) *InternetGuide 
 			"If the school gave a fixed address: Advanced → Network → Internet, choose Static IP and enter the "+
 				"address, mask, gateway and DNS servers they gave.",
 			"If it has an address and still no internet: the school's network wants a login. Join a phone to "+
-				"galaxia-devices and open any page: the login page that comes up covers everything behind the router.")
+				profile.wifiText()+" and open any page: the login page that comes up covers everything behind the router.")
 	}
 
 	computer := &Check{Id: "internet-computer", Title: "This computer's internet", State: CheckOk}
@@ -1005,12 +1005,12 @@ func (controller *Controller) checkComputerInternet(ctx context.Context, compute
 			}
 		}
 		computer.Steps = []string{
-			fmt.Sprintf("Join a phone or laptop to the galaxia-devices Wi-Fi and open %s. Log in there.", where),
+			fmt.Sprintf("Join a phone or laptop to %s and open %s. Log in there.", controller.Profile.wifiText(), where),
 			"One login covers this computer and every phone: the school's network sees only the router.",
 			"A login that runs out (daily, often) brings this line back: log in again the same way. To be spared " +
 				"that, ask the school's IT to register the router (the note below).",
 			"This computer cannot open a school page whose address starts with 10: those addresses go to the " +
-				"field radio here. A phone on galaxia-devices can."}
+				"field radio here. A phone on " + controller.Profile.wifiText() + " can."}
 		return
 	case err != nil:
 		computer.State = CheckFail
