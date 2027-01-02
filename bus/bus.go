@@ -92,7 +92,8 @@ func (b *Bus) Subscribe(prefixes []string, buffer int) *Subscription {
 
 // Since returns the remembered events with a sequence number greater than seq that match the prefixes, oldest
 // first. complete is false if events after seq have already been forgotten, meaning the caller has a gap it
-// cannot fill from the bus.
+// cannot fill from the bus. A seq higher than the last one is from before a restart, as the numbers start again
+// with each bus: then all remembered events are returned, and complete is false.
 func (b *Bus) Since(seq uint64, prefixes []string) (events []Event, complete bool) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -102,7 +103,10 @@ func (b *Bus) Since(seq uint64, prefixes []string) (events []Event, complete boo
 		count = len(b.ring)
 		start = b.next
 	}
-	complete = true
+	complete = seq <= b.seq
+	if !complete {
+		seq = 0
+	}
 	for i := 0; i < count; i++ {
 		event := b.ring[(start+i)%len(b.ring)]
 		if i == 0 && event.Seq > seq+1 {

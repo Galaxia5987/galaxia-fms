@@ -80,10 +80,11 @@ func (web *Web) apiEventsHandler(w http.ResponseWriter, r *http.Request) {
 // eventFeed delivers events in order from a starting point: first those already remembered, then live ones, with a
 // "gap" notice whenever some could not be delivered (because they were forgotten, or the client fell behind).
 type eventFeed struct {
-	bus      *bus.Bus
-	prefixes []string
-	sub      *bus.Subscription
-	lastSeq  uint64
+	bus       *bus.Bus
+	prefixes  []string
+	sub       *bus.Subscription
+	lastSeq   uint64
+	restarted bool // The client's number was from before the FMS started again, as the numbers begin at 1 each time.
 }
 
 // gapEvent tells a client that events between two sequence numbers were lost, so it should reload its state.
@@ -103,9 +104,12 @@ func newEventFeed(b *bus.Bus, prefixes []string) *eventFeed {
 // backlog returns the remembered events after since.
 func (feed *eventFeed) backlog(since uint64) []bus.Event {
 	feed.lastSeq = since
-	events, complete := feed.bus.Since(since, feed.prefixes)
+	if feed.restarted = since > feed.bus.LastSeq(); feed.restarted {
+		feed.lastSeq = 0 // Else next would drop every event until the count has passed the old number.
+	}
+	events, complete := feed.bus.Since(feed.lastSeq, feed.prefixes)
 	var out []bus.Event
-	if !complete {
+	if !complete || feed.restarted {
 		first := feed.bus.LastSeq() + 1
 		if len(events) > 0 {
 			first = events[0].Seq
@@ -184,7 +188,14 @@ func (web *Web) apiEventStreamHandler(w http.ResponseWriter, r *http.Request) {
 	if _, err := fmt.Fprint(w, "retry: 2000\n\n"); err != nil {
 		return
 	}
-	for _, event := range feed.backlog(since) {
+	backlog := feed.backlog(since)
+	if feed.restarted {
+		// Have the browser forget its old number, or it asks with it again after the next break.
+		if _, err := fmt.Fprint(w, "id: 0\n\n"); err != nil {
+			return
+		}
+	}
+	for _, event := range backlog {
 		if write(event) != nil {
 			return
 		}
