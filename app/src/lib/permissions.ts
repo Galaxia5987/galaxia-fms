@@ -2,11 +2,17 @@
 // uses this to leave out what would be refused.
 
 export type Permission =
-  | 'view' | 'run_matches' | 'stop' | 'stop_own' | 'queue' | 'queue_own' | 'displays' | 'devices' | 'lighting'
+  | 'view' | 'run_matches' | 'practice' | 'stop' | 'stop_own' | 'queue' | 'queue_own' | 'displays' | 'devices' | 'lighting'
   | 'field_mode' | 'robot' | 'robot_code' | 'let_in' | 'score' | 'review' | 'referee' | 'settings' | 'accounts';
 
 export function may(permissions: string[] | null, permission: Permission): boolean {
   return permissions !== null && (permissions.includes(permission) || permissions.includes('*'));
+}
+
+// Driver practice is part of running matches, and a right of its own for who runs no matches. An older Galaxia names only
+// the first.
+export function mayPractise(permissions: string[] | null): boolean {
+  return may(permissions, 'run_matches') || may(permissions, 'practice');
 }
 
 // The stations whose robots an account may stop: all, only its own team's, or none.

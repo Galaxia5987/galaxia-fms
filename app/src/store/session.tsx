@@ -11,7 +11,7 @@ import { fieldLink } from '@modules/field-link';
 import type { Account, FieldInfo, LiveMessages } from '@/api/types';
 import { demoSaved } from '@/lib/demo';
 import { resetAppRobotDemo } from '@/lib/demo/app-robot';
-import { may, type Permission } from '@/lib/permissions';
+import { may, mayPractise, type Permission } from '@/lib/permissions';
 import { SameField } from '@/lib/same-field';
 import { stopTimeoutMs } from '@/lib/stop';
 import { orAfter } from '@/lib/time';
@@ -347,6 +347,10 @@ export function useSession(): Session {
 
 export function useMay(permission: Permission): boolean {
   return may(useSession().permissions, permission);
+}
+
+export function useMayPractise(): boolean {
+  return mayPractise(useSession().permissions);
 }
 
 // The field's client on screens that are only there while somebody is signed in.

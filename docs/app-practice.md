@@ -16,12 +16,13 @@ field and no account.
 
 ## Which account the coach needs
 
-An admin, a mentor or a field operator can run practice in the app.
+An admin, a mentor, a programmer, a driver or a field operator can run practice in the app: every account with the permission
+"Run driver practice" or "Run matches".
 
 > [!IMPORTANT]
-> In release 1.6.1 the app shows a **Driver** and a **Programmer** only the clock and the results: "Your account can watch the practice, but not
-> run it." The field itself lets them run it. So they open the FMS's own Practice page in the phone's browser,
-> `http://10.0.100.5:8080/practice`, or an admin gives the coach the role Mentor.
+> The app of release 1.6.2 and older shows a **Driver** and a **Programmer** only the clock and the results. They need a newer app; the field
+> computer needs no update for it. Until there is one, they open the FMS's own Practice page in the phone's browser,
+> `http://10.0.100.5:8080/practice`.
 
 ## With the field
 
@@ -72,7 +73,7 @@ To speak a note, use the microphone on the iPhone's own keyboard. The app never 
 
 ## If it does not work
 
-- **"Your account can watch the practice, but not run it."** See [which account the coach needs](#which-account-the-coach-needs).
+- **"Your account can watch the practice, but not run it."** The account may not run practice, or the app is too old. See [which account the coach needs](#which-account-the-coach-needs).
 - **"Not ready yet".** The line below it names what is missing, such as a driver station that is not connected.
 - **"Another match is on the field".** Press **Go to the match** and finish it, or **Get the field ready** to take a match that has not begun off.
 - **The clock stands still.** The field does not answer. Press **Use the stopwatch** to go on. Its runs stay on the phone.
