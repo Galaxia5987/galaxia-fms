@@ -151,6 +151,23 @@ func TestGamesApiSave(t *testing.T) {
 	assert.Contains(t, recorder.Body.String(), "Authorization: Bearer")
 }
 
+func TestGamesApiSavesAGameWithAWarning(t *testing.T) {
+	web := setupTestWeb(t)
+	web.arena.Games = gamedef.NewRegistry(t.TempDir())
+	assert.NoError(t, web.arena.Games.Load())
+
+	game := strings.Replace(readExampleGame(t, "ball-count"), "    phases: [auto, teleop]\n", "", 1)
+	recorder := web.requestWithBody("PUT", "/api/v1/games/ball-count", game)
+	assert.Equal(t, 200, recorder.Code, recorder.Body.String())
+	response := decodeJson(t, recorder)
+	assert.Equal(t, true, response["saved"])
+	assert.Equal(t, true, response["valid"])
+	if assert.Len(t, response["diagnostics"], 1) {
+		assert.Equal(t, "warning", response["diagnostics"].([]any)[0].(map[string]any)["severity"])
+	}
+	assert.NotNil(t, web.arena.Games.Get("ball-count"))
+}
+
 func TestGamesApiScore(t *testing.T) {
 	web := setupTestWeb(t)
 

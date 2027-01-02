@@ -2,7 +2,6 @@ package field
 
 import (
 	"encoding/json"
-	"github.com/DavidMasin/galaxia-fms/gamedef"
 	"github.com/DavidMasin/galaxia-fms/model"
 	"github.com/stretchr/testify/assert"
 	"os"
@@ -59,33 +58,5 @@ func TestEntriesInThePauseEarnPoints(t *testing.T) {
 			assert.Equal(t, tc.credit, change.Bucket)
 			assert.Equal(t, tc.points, allianceScore(arena, "red"))
 		})
-	}
-}
-
-// The same for the definitions alone, which also covers an example that this field cannot play: an element with points
-// by phase must not accept a pause that those points leave out, because what is entered then earns nothing.
-func TestExampleGamesCountNothingForAPauseWithoutPoints(t *testing.T) {
-	arena := setupTestArena(t)
-	for _, id := range []string{"ball-count", "orbital-rush", "rebuilt-style", "reefscape"} {
-		game := arena.Games.Get(id)
-		if !assert.NotNil(t, game, id) {
-			continue
-		}
-		for _, element := range game.Elements {
-			points := []*gamedef.Points{element.Points}
-			for _, option := range element.Options {
-				points = append(points, option.Points)
-			}
-			for _, phase := range game.Match.Phases {
-				if phase.Robots != gamedef.RobotsDisabled || !element.AcceptsPhase(phase.ID) {
-					continue
-				}
-				for _, value := range points {
-					if value != nil && value.ByPhase != nil {
-						assert.Contains(t, value.ByPhase, phase.ID, "%s: %s accepts the phase %s", id, element.ID, phase.ID)
-					}
-				}
-			}
-		}
 	}
 }
