@@ -133,6 +133,10 @@ func receive(ctx context.Context, arguments []string) error {
 	viewers := flags.String("viewers", "", "addresses of other computers that may look at the pictures, with commas "+
 		"between; without this only this computer may")
 	phonePort := flags.Int("phone-port", camera.PhonePort, "port for phones that are used as a camera; 0 for none")
+	visitorsPort := flags.Int("visitors-port", camera.VisitorsPort, "port of the watch page for another network, which is "+
+		"off until somebody turns it on; 0 for none")
+	visitorsFile := flags.String("visitors", filepath.Join(camera.SettingsFolder(), "visitors.json"),
+		"file for what was chosen about the watch page")
 	trackerFolder := flags.String("tracker", filepath.Join(camera.SettingsFolder(), "tracker"),
 		"folder for the program that follows robots and balls for the field in 3D")
 	untilInputEnds := flags.Bool("until-input-ends", false, "stop when the standard input is closed")
@@ -218,6 +222,20 @@ func receive(ctx context.Context, arguments []string) error {
 		close(tracked)
 	}()
 	receiver.Viewers, receiver.ViewersFile = mayLook, guard.ViewersPath()
+	watched := make(chan struct{})
+	if *visitorsPort != 0 {
+		receiver.Visitors, err = camera.NewVisitors(receiver, *visitorsFile, *address, *visitorsPort, receiver.Fms.Address())
+	}
+	if err != nil {
+		log.Printf("There is no watch page: %v", err) // The cameras go on all the same.
+	}
+	go func() {
+		defer close(watched)
+		if receiver.Visitors != nil {
+			prepareVisitors(receiver.Visitors, *visitorsPort)
+			receiver.Visitors.Run(ctx)
+		}
+	}()
 	go camera.AnswerFinders(ctx, receiver.ID(), *address, *port)
 	server := &http.Server{Handler: receiver, ReadTimeout: 10 * time.Second, WriteTimeout: 10 * time.Second}
 	go receiver.Run(ctx.Done())
@@ -246,6 +264,7 @@ func receive(ctx context.Context, arguments []string) error {
 	<-recorded
 	<-blurred
 	<-tracked
+	<-watched
 	return nil
 }
 

@@ -25,16 +25,16 @@ func TestOpenFirewall(t *testing.T) {
 		said, err := exec.Command("netsh", append([]string{"advfirewall", "firewall"}, arguments...)...).CombinedOutput()
 		assert.Nil(t, err, string(said))
 	}
-	assert.False(t, firewallIsOpen(program, false))
+	assert.False(t, firewallIsOpen(program, false, firewallNeeds...))
 	// What Windows leaves behind when its question was closed.
 	for _, protocol := range []string{"TCP", "UDP"} {
 		netsh("add", "rule", "name=galaxia-camera.exe", "program="+program, "dir=in", "action=block", "protocol="+protocol)
 	}
-	assert.False(t, firewallIsOpen(program, false))
+	assert.False(t, firewallIsOpen(program, false, firewallNeeds...))
 	assert.Nil(t, openFirewall(program))
-	assert.True(t, firewallIsOpen(program, false))
-	assert.True(t, firewallIsOpen(program, true))
-	assert.False(t, firewallIsOpen(program+"x", false), "only for this program")
+	assert.True(t, firewallIsOpen(program, false, firewallNeeds...))
+	assert.True(t, firewallIsOpen(program, true, firewallNeeds...))
+	assert.False(t, firewallIsOpen(program+"x", false, firewallNeeds...), "only for this program")
 	netsh("delete", "rule", "name=all", "program="+program)
-	assert.False(t, firewallIsOpen(program, false))
+	assert.False(t, firewallIsOpen(program, false, firewallNeeds...))
 }

@@ -26,6 +26,7 @@ import (
 //	/history.json, /history/   the pictures of the last two minutes
 //	/right-place/<name>        the small picture of what a camera should see
 //	/field3d                   the field in 3D, see tracker.go
+//	/visitors                  turning the watch page on for another network, see visitors.go
 //	/follow/                   the follow program on this computer (field-devices/follow)
 
 // DefaultFollowAddress is where the follow program answers on this computer.
@@ -105,6 +106,15 @@ var upgrader = websocket.Upgrader{WriteBufferSize: 1 << 16, HandshakeTimeout: 5 
 // liveVideo sends the same pieces as showVideo. A browser opens only six ordinary requests to one address at a time, so
 // with six cameras over those nothing else on the page would load; WebSockets are counted apart.
 func (receiver *Receiver) liveVideo(w http.ResponseWriter, r *http.Request, name string) {
+	receiver.sendVideo(w, r, name, func() bool {
+		address, err := netip.ParseAddrPort(r.RemoteAddr)
+		host, _, _ := net.SplitHostPort(r.Host)
+		return err == nil && receiver.mayLook(address.Addr().Unmap(), host, r.URL.Path)
+	})
+}
+
+// sendVideo is liveVideo for as long as still says that this one may look.
+func (receiver *Receiver) sendVideo(w http.ResponseWriter, r *http.Request, name string, still func() bool) {
 	stream := receiver.videoOf(name)
 	if stream == nil {
 		http.Error(w, "no video from this camera", http.StatusNotFound)
@@ -131,9 +141,7 @@ func (receiver *Receiver) liveVideo(w http.ResponseWriter, r *http.Request, name
 	for piece := range pieces {
 		if time.Since(checked) > 2*time.Second {
 			// Somebody who was taken off the list stops seeing, also in a page that is open.
-			address, err := netip.ParseAddrPort(r.RemoteAddr)
-			host, _, _ := net.SplitHostPort(r.Host)
-			if err != nil || !receiver.mayLook(address.Addr().Unmap(), host, r.URL.Path) {
+			if !still() {
 				return
 			}
 			checked = time.Now()
@@ -143,6 +151,15 @@ func (receiver *Receiver) liveVideo(w http.ResponseWriter, r *http.Request, name
 			return
 		}
 	}
+}
+
+func (receiver *Receiver) newestPicture(name string) []byte {
+	receiver.mutex.Lock()
+	defer receiver.mutex.Unlock()
+	if feed := receiver.feeds[name]; feed != nil {
+		return feed.picture
+	}
+	return nil
 }
 
 func (receiver *Receiver) videoOf(name string) *videoStream {

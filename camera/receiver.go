@@ -120,6 +120,7 @@ type Receiver struct {
 	Fms      *FmsFollower      // nil: no FMS is followed.
 	Practice *PracticeFollower // nil: the practice timer is not followed.
 	Tracker  *Tracker          // nil: there is no field in 3D.
+	Visitors *Visitors         // nil: there is no watch page for another network.
 	Watch    *Watch            // Says whether all of it works; see watch.go.
 
 	Viewers     []netip.Prefix // Who may look besides this computer.
@@ -318,6 +319,10 @@ func (receiver *Receiver) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "the cameras can only be changed on the computer that receives them", http.StatusForbidden)
 			return
 		}
+		if r.URL.Path == "/api/visitors" && receiver.Visitors != nil {
+			receiver.Visitors.serveSettings(w, r)
+			return
+		}
 		if r.URL.Path == "/api/aim" {
 			receiver.takePlaces(w, r)
 			return
@@ -340,6 +345,8 @@ func (receiver *Receiver) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			receiver.Practice.show(&state)
 		}
 		answerJson(w, http.StatusOK, state)
+	case receiver.Visitors != nil && ip.IsLoopback() && (r.URL.Path == "/visitors" || r.URL.Path == "/visitors.json"):
+		receiver.Visitors.serveSettings(w, r)
 	case r.URL.Path == "/rec-light.json" && ip.IsLoopback():
 		receiver.Watch.serve(w)
 	case r.URL.Path == "/fms/events" && receiver.Fms != nil && ip.IsLoopback():
@@ -371,12 +378,7 @@ func (receiver *Receiver) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(receiver.cameraList())
 	case strings.HasPrefix(r.URL.Path, "/picture/"):
-		receiver.mutex.Lock()
-		var picture []byte
-		if feed := receiver.feeds[strings.TrimPrefix(r.URL.Path, "/picture/")]; feed != nil {
-			picture = feed.picture
-		}
-		receiver.mutex.Unlock()
+		picture := receiver.newestPicture(strings.TrimPrefix(r.URL.Path, "/picture/"))
 		if picture == nil {
 			http.NotFound(w, r)
 			return

@@ -131,8 +131,10 @@ Cameras film people, and at a school many of them are minors. Galaxia cannot kno
    and cut into clips then has the blur.
 3. **Do not count on blurred faces.** Faces that are turned away, covered, dark or far off are missed, and a shirt or a voice gives a person away too. Where
    nobody may be recognised, blur the whole area or turn the camera.
-4. **Faces are not blurred live.** A camera with faces blurred is kept off the stream unless a person lets it on.
-5. **The film without blur stays on the computer** until you tick **Delete the film without blur**.
+4. **The [watch page](../watch-page.md) shows people live on another network, all day.** It is off until somebody turns it on, and a
+   camera with something to blur is never on it.
+5. **Faces are not blurred live.** A camera with faces blurred is kept off the stream unless a person lets it on.
+6. **The film without blur stays on the computer** until you tick **Delete the film without blur**.
 
 **Names:** a person's name belongs in their account and nowhere else. Do not name a camera, a device, a recording or an event after a person: some of these
 names are sent on, and everybody on the field's network can read others. The driver's name on the Practice page is one

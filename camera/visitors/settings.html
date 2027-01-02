@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch page</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/tokens.css">
+<style>
+  * { box-sizing: border-box; min-width: 0; } [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 var(--font); }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; display: grid; gap: 14px; }
+  h1 { font-size: 22px; margin: 0; } h2 { font-size: 16px; margin: 0 0 8px; } p { margin: 0 0 8px; } a { color: var(--brand-text); }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  small, .quiet { color: var(--muted); }
+  button, input[type=text] { font: inherit; color: inherit; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: var(--radius); padding: 7px 14px; }
+  button { font-weight: 500; cursor: pointer; } button:hover { border-color: var(--muted); }
+  button.main { background: var(--brand-fill); border-color: var(--brand-fill); color: #fff; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  label { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 6px; cursor: pointer; }
+  label small { display: block; } input[type=checkbox] { width: 19px; height: 19px; margin: 2px 0 0; accent-color: var(--brand); flex: none; }
+  #code { font-size: 26px; font-weight: 700; letter-spacing: .06em; margin-right: 12px; }
+  #problem { background: var(--panel-2); border-left: 4px solid var(--red); padding: 10px 14px; margin: 0; }
+  #cameras { margin: 10px 0 0 30px; } ol { padding-left: 1.4em; margin: 8px 0; } li { margin-bottom: 6px; } code { font-size: 14px; }
+  #link { overflow-wrap: anywhere; } .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+</style>
+</head>
+<body>
+<galaxia-bar></galaxia-bar>
+<main>
+  <h1>Watch page</h1>
+  <p>The cameras live, with the FMS's audience display on top, for people on another network, such as a screen in the shop on the
+    school's network. They can only watch: no recordings, and nothing of the FMS, the field or the robot can be changed from there.</p>
+  <p id="problem" role="alert" hidden></p>
+  <p id="firewall" hidden>Windows' firewall still keeps others out. <button id="open-firewall">Let them in</button>
+    <small>Windows then asks for an administrator.</small></p>
+  <section>
+    <div class="row"><button id="on" class="main"></button> <span id="state" role="status"></span></div>
+  </section>
+  <section>
+    <h2>What they see</h2>
+    <p id="score" class="quiet"></p>
+    <label><input type="checkbox" id="with-cameras"><span><b>The cameras</b>
+      <small>Everybody in front of a ticked camera can be seen there, all the time and not only in a match.</small></span></label>
+    <div id="cameras"></div>
+  </section>
+  <section>
+    <h2>Who can watch</h2>
+    <div id="by-code"><output id="code"></output><button id="new-code">Make a new code</button>
+      <p><small>A new code sends everybody back to the start. A screen asks for it once and then keeps it for half a year.</small></p></div>
+    <label><input type="checkbox" id="anyone"><span>Anybody on the other network, without a code
+      <small>At a school that is everybody on its network.</small></span></label>
+  </section>
+  <section>
+    <h2>The way there</h2>
+    <p>The field's router keeps other networks out. Let this one port through:</p>
+    <ol>
+      <li>Open the router's page, <a href="http://10.0.100.9" target="_blank" rel="noopener">http://10.0.100.9</a> unless yours has another address, and on a
+        TP-Link Archer go to <b>Advanced, NAT Forwarding, Port Forwarding</b>, then <b>Add</b>.</li>
+      <li>External port <code class="port"></code>, internal port <code class="port"></code>, protocol <b>TCP</b>, device address
+        <code id="own"></code> (this computer). Save. Let no other port through, and never one of the field computer.</li>
+      <li>On the router's <b>Network Map</b>, read its <b>Internet</b> IP address and write it here. The other network can give the
+        router another one later. If the shop then sees nothing, look here again.
+        <span class="row"><input type="text" id="address" aria-label="The router's address on the other network" placeholder="such as 192.168.1.20" size="18">
+        <button id="keep-address">Keep</button></span></li>
+    </ol>
+    <p id="link-row" hidden>Open this in the shop: <a id="link" target="_blank" rel="noopener"></a><br>
+      <small id="link-code">The code is in it, so give it only to people who may watch.</small></p>
+  </section>
+  <p><a href="/">Back to the cameras</a></p>
+</main>
+<script src="/static/bar.js" defer></script>
+<script>
+  const find = id => document.getElementById(id);
+  let told, typed = false;
+
+  function show() {
+    find("on").textContent = told.on ? "Turn the watch page off" : "Turn the watch page on";
+    find("on").className = told.on ? "" : "main";
+    find("state").textContent = !told.on ? "It is off. Nobody can watch." :
+      told.watching === 1 ? "It is on. 1 device is watching." : `It is on. ${told.watching} devices are watching.`;
+    find("problem").hidden = !told.problem;
+    find("problem").textContent = told.problem;
+    find("firewall").hidden = told.firewall;
+    find("score").textContent = !told.on ? "The audience display of the FMS, when the FMS runs." :
+      told.audience ? "The audience display of the FMS: it is there now." :
+      "The audience display of the FMS: the FMS does not answer now, so only the cameras are shown.";
+    find("with-cameras").checked = told.cameras;
+    find("anyone").checked = told.anyone;
+    find("by-code").style.opacity = told.anyone ? .5 : 1;
+    find("code").textContent = told.code.replace(/(\d{4})(?=\d)/g, "$1 ");
+    for (const port of document.querySelectorAll(".port")) port.textContent = told.port;
+    find("own").textContent = told.addresses[0] || "not known";
+    if (!typed) find("address").value = told.address;
+    const list = told.list.map(camera => {
+      const label = document.createElement("label"), box = document.createElement("input"), text = document.createElement("span");
+      box.type = "checkbox";
+      box.checked = camera.shown && !camera.why;
+      box.disabled = !!camera.why || !told.cameras;
+      box.onchange = () => change({ shown: told.list.filter(one => one === camera ? box.checked : one.shown).map(one => one.name) });
+      text.textContent = camera.label;
+      const more = document.createElement("small");
+      more.textContent = camera.why || (camera.live ? "" : "It is off now.");
+      text.append(more);
+      label.append(box, text);
+      return label;
+    });
+    // Not while somebody is on one of them with the keyboard.
+    const now = JSON.stringify([told.list, told.cameras]);
+    if (now !== show.was) {
+      const at = [...find("cameras").querySelectorAll("input")].indexOf(document.activeElement);
+      find("cameras").replaceChildren(...list);
+      if (at >= 0) find("cameras").querySelectorAll("input")[at]?.focus();
+    }
+    show.was = now;
+    find("link-row").hidden = !told.address;
+    const link = `http://${told.address}:${told.port}/` + (told.anyone ? "" : `enter?code=${told.code}`);
+    find("link").href = find("link").textContent = link;
+    find("link-code").hidden = told.anyone;
+  }
+
+  async function change(asked) {
+    try {
+      const answer = await fetch("/api/visitors", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(asked) });
+      if (!answer.ok) throw new Error(await answer.text());
+      told = await answer.json();
+      show.was = "";
+      show();
+      return true;
+    } catch (problem) {
+      show.was = "";
+      show();
+      find("problem").hidden = false;
+      find("problem").textContent = problem.message;
+      return false;
+    }
+  }
+
+  async function refresh() {
+    try {
+      told = await (await fetch("/visitors.json")).json();
+      show();
+    } catch {
+      find("problem").hidden = false;
+      find("problem").textContent = "The camera program does not answer.";
+    }
+    setTimeout(refresh, 2000);
+  }
+
+  find("on").onclick = () => change({ on: !told.on });
+  find("with-cameras").onchange = event => {
+    const asked = { cameras: event.target.checked };
+    // The first time all of them that can be shown, which is what somebody who ticks this wants. Each can be unticked.
+    if (asked.cameras && !told.list.some(camera => camera.shown)) asked.shown = told.list.filter(camera => !camera.why).map(camera => camera.name);
+    change(asked);
+  };
+  find("anyone").onchange = event => change({ anyone: event.target.checked });
+  find("new-code").onclick = () => change({ new_code: true });
+  find("open-firewall").onclick = () => change({ firewall: true });
+  find("address").oninput = () => { typed = true; };
+  find("keep-address").onclick = async () => { if (await change({ address: find("address").value.trim() })) typed = false; };
+  refresh();
+</script>
+</body>
+</html>

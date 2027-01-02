@@ -9,7 +9,7 @@ const os = require("node:os");
 const path = require("node:path");
 
 // Not the usual 8791 and 8793, so that a camera program that runs on this computer is left alone.
-const PORT = 18791, SETUP_PORT = 18793, SLOW_SETUP_PORT = 18794;
+const PORT = 18791, SETUP_PORT = 18793, SLOW_SETUP_PORT = 18794, VISITORS_PORT = 18801;
 // The receiver asks the follow program at this address and no other.
 const FOLLOW_PORT = 8794;
 
@@ -52,7 +52,7 @@ class Stack {
     });
     this.otherAddress = `http://localhost:${await listen(this.other, 0)}`;
     this.run(this.program, "demo", "-cameras", String(CAMERAS.length), "-port", String(PORT),
-      "-folder", path.join(this.folder, "pictures"), "-receive-options", "-phone-port 0");
+      "-folder", path.join(this.folder, "pictures"), "-receive-options", `-phone-port 0 -visitors-port ${VISITORS_PORT}`);
     this.plugIn();
   }
 
@@ -161,4 +161,4 @@ exec "${ffmpeg}" "$@"
   }
 }
 
-module.exports = { CAMERAS, DROPS, SLOW, Stack };
+module.exports = { VISITORS: `http://127.0.0.1:${VISITORS_PORT}`, CAMERAS, DROPS, SLOW, Stack };

@@ -203,6 +203,14 @@ func NewFmsFollower(address, token string, receiver *Receiver, recorder *Recorde
 	return follower, nil
 }
 
+// Address is the FMS's, such as http://10.0.100.5:8080, and "" without an FMS.
+func (follower *FmsFollower) Address() string {
+	if follower == nil {
+		return ""
+	}
+	return follower.address
+}
+
 // State is the match as of now.
 func (follower *FmsFollower) State() FmsState {
 	recording := follower.recorder.Recording()

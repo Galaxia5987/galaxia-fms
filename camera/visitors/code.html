@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch the field</title>
+<link rel="icon" href="/page/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/page/tokens.css">
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; padding: 20px; box-sizing: border-box; background: var(--bg); color: var(--text); font: 18px/1.5 var(--font); }
+  img { width: 56px; } h1 { font-size: 26px; margin: 12px 0 4px; } p { margin: 0 0 16px; color: var(--muted); max-width: 30em; }
+  form { display: flex; flex-wrap: wrap; gap: 10px; }
+  input, button { font: inherit; padding: 10px 16px; border-radius: var(--radius); border: 1px solid var(--line-2); background: var(--panel-2); color: inherit; }
+  input { width: 9em; font-size: 24px; letter-spacing: .08em; } button { background: var(--brand-fill); border-color: var(--brand-fill); color: #fff; font-weight: 500; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  #says { color: var(--red); margin: 14px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/page/icon.svg" alt="">
+  <h1>Watch the field</h1>
+  <p>Give the code of the watch page. Whoever looks after the field has it.</p>
+  <form method="post" action="/enter">
+    <input name="code" aria-label="Code" inputmode="numeric" autocomplete="off" autofocus required>
+    <button>Watch</button>
+  </form>
+  <p id="says" role="alert"></p>
+</main>
+<script>
+  const asked = new URLSearchParams(location.search);
+  if (asked.has("wrong")) document.getElementById("says").textContent = "That is not the code.";
+  if (asked.has("wait")) document.getElementById("says").textContent = "Too many wrong codes. Try again in ten minutes.";
+</script>
+</body>
+</html>
