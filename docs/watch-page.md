@@ -39,6 +39,11 @@ You need the camera program on the driver station computer ([cameras](cameras/ov
 
 ![The settings of the watch page, with made-up values](images/watch-page/settings.jpg)
 
+> [!IMPORTANT]
+> **In FMS mode nobody gets in**, on a field whose switch separates the teams. The router leads to `10.0.100.20`, and the driver station computer is on its team's
+> network then. The page works again in normal mode. To have it during matches with the FMS,
+> [a computer of its own](network/index.md#a-computer-of-its-own) collects the cameras.
+
 ## Who can watch
 
 Whoever has the code, or the link, which has the code in it. **Make a new code** sends everybody back to the start. You can also let in
@@ -64,6 +69,7 @@ Untick **The cameras**, and within seconds only the score is left. **Turn the wa
 | What you see | What to do |
 |---|---|
 | It opens on the driver station computer with `http://localhost:8800`, but not in the other room | Look at the router's **Internet** address again: the school can give it another one. Ask the school's IT to keep it the same |
+| **This computer is not on the field's network now** in the settings | The field is in FMS mode, see above. In normal mode: press **Put 10.0.100.20/24 back** in Galaxia Driver Station |
 | The address is right and nothing comes | The school's network may keep its devices apart, or its Wi-Fi from its cables. Try from a computer that is plugged into a socket near the field's, then ask IT whether the workshop may reach the router's address on TCP port 8800 |
 | **Windows' firewall still keeps others out** in the settings | Press **Let them in** and say Yes to Windows |
 | Cameras, but no score | The FMS does not run, or the driver station computer does not reach it |

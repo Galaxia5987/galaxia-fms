@@ -148,6 +148,9 @@ func (receiver *Receiver) judge(one *feed) {
 	if one.Computer != "" {
 		problem = "The computer " + one.Computer + " is not heard from. Is it on, and on this network?"
 	}
+	if receiver.isCutOff(one.From) {
+		problem = cutOff
+	}
 	if one.Kind == KindPhone {
 		problem = "The phone's page is closed, or the phone is asleep. Open the page on it again."
 	}
@@ -175,6 +178,17 @@ func (receiver *Receiver) judge(one *feed) {
 	one.Problem, one.Restarts = problem, one.reported.Restarts
 }
 
+// cutOff is for a camera that cannot be heard here, whatever its computer does.
+const cutOff = "This computer is not on the field's network now, and that is the way this camera's pictures come. In FMS mode " +
+	"a driver station computer is only on its team's network."
+
+// isCutOff says whether what came from an address came over the field's network, while this computer is not on it. Call
+// it with the lock.
+func (receiver *Receiver) isCutOff(from string) bool {
+	address, err := netip.ParseAddr(from)
+	return receiver.offField && err == nil && fieldNetwork.Contains(address)
+}
+
 type computerStatus struct {
 	ID          string    `json:"id"`
 	Name        string    `json:"name"`
@@ -194,6 +208,9 @@ func (receiver *Receiver) computerStatus() []computerStatus {
 			Temperature: one.report.Health.Temperature}
 		if !status.Live {
 			status.Problem = "This computer is not heard from."
+			if receiver.isCutOff(one.from) {
+				status.Problem += " The one that collects the pictures is not on the field's network now."
+			}
 		} else if status.Problem == "" && receiver.version != "" && status.Version < receiver.version {
 			status.Problem = "It runs an older camera program than the driver station PC. Put " +
 				"the same on both."
@@ -220,6 +237,7 @@ type knownCamera struct {
 	Kind     Kind   `json:"kind,omitempty"`
 	Device   string `json:"device,omitempty"`
 	Computer string `json:"computer,omitempty"`
+	From     string `json:"from,omitempty"` // Where its pictures came from when this was saved.
 	// ComputerID tells whose camera it is after a restart, before anything reported.
 	ComputerID string `json:"computer_id,omitempty"`
 	Off        bool   `json:"off,omitempty"`
@@ -253,7 +271,7 @@ func (receiver *Receiver) loadKnown() {
 	for _, one := range known.Cameras {
 		if ValidName(one.Name) && len(receiver.feeds) < maxCameras {
 			feed := &feed{Name: one.Name, Label: one.Label, Order: one.Order, Kind: one.Kind,
-				Device: one.Device, Computer: one.Computer, computerID: one.ComputerID,
+				Device: one.Device, Computer: one.Computer, From: one.From, computerID: one.ComputerID,
 				Check: one.Check, movedAt: one.MovedAt, movedInPicture: one.Moved,
 				open: one.Open || !known.Keys && one.Kind != KindPhone}
 			if one.Off {
@@ -291,7 +309,7 @@ func (receiver *Receiver) saveKnown() {
 	}
 	for _, one := range receiver.sortedFeeds() {
 		known.Cameras = append(known.Cameras, knownCamera{Name: one.Name, Label: one.Label, Order: one.Order,
-			Kind: one.Kind, Device: one.Device, Computer: one.Computer, ComputerID: one.computerID,
+			Kind: one.Kind, Device: one.Device, Computer: one.Computer, From: one.From, ComputerID: one.computerID,
 			Off: one.reported.State == StateOff, Open: one.open, Check: one.Check, MovedAt: one.movedAt,
 			Moved: one.movedInPicture})
 	}

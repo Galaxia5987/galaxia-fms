@@ -6,6 +6,7 @@ import (
 	"github.com/DavidMasin/galaxia-fms/blur"
 	"github.com/gorilla/websocket"
 	"github.com/stretchr/testify/assert"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -227,6 +228,14 @@ func TestVisitorSettingsAreForThisComputer(t *testing.T) {
 	assert.Equal(t, http.StatusConflict, post("127.0.0.1", "application/json", `{"address":"8.8.8.8"}`))
 	assert.Equal(t, http.StatusOK, post("127.0.0.1", "application/json", `{"on":true,"address":"192.168.1.20"}`))
 	assert.True(t, visitors.chosen().On)
+
+	// The router leads to this computer's address on the field's network, which it does not have in FMS mode.
+	receiver.ownField = func() []net.IP { return []net.IP{net.IPv4(10, 0, 100, 20)} }
+	assert.Empty(t, visitors.tell().Problem)
+	receiver.ownField = func() []net.IP { return nil }
+	assert.Contains(t, visitors.tell().Problem, "In FMS mode")
+	assert.Equal(t, http.StatusOK, post("127.0.0.1", "application/json", `{"address":""}`))
+	assert.Empty(t, visitors.tell().Problem, "nobody comes through a router")
 }
 
 // The whole of it over the network: the FMS's display passed on once, and everything ending when it is turned off.
