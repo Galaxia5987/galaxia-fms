@@ -20,10 +20,6 @@ uses accounts.
 4. Press **Save**. It works only when there is no error, so a broken game never replaces a working one. **Revert** brings
    back what was saved last.
 
-> [!TIP]
-> In a file longer than the box, the line numbers at the left do not move with the text. Press the message instead of
-> looking for the number.
-
 ## Make a new game
 
 1. Press **New game** and give it an id: lowercase letters, digits and dashes, such as `my-game`.
